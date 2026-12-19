@@ -319,11 +319,6 @@
     .section-title {
       font-size: 12.5px; font-family: var(--font-mono); font-weight: 500;
       color: var(--ink); letter-spacing: 0.06em;
-      font-variant-numeric: tabular-nums;
-    }
-    .section-title::before {
-      content: ""; display: inline-block; width: 8px; height: 9px; margin-right: 8px;
-      background: var(--accent-lime); clip-path: var(--hex); vertical-align: -1px;
     }
     .link-btn {
       font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary);
@@ -394,11 +389,6 @@
       content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
       height: 2px; background: var(--accent-lime);
     }
-    .fchip-count {
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 400;
-      color: var(--text-muted); font-variant-numeric: tabular-nums;
-    }
-    .fchip.on .fchip-count { color: var(--text-secondary); }
     button:focus-visible, a:focus-visible {
       outline: 2px solid var(--accent-lime); outline-offset: 2px; border-radius: var(--radius);
     }
@@ -1199,8 +1189,8 @@
       document.getElementById('recentList').innerHTML = recent.length
         ? recent.map(cardHtml).join('')
         : empty;
-      setCount('すべての記事', posts.length);
-      updateFilterCounts();
+      setNotesTitle('すべての記事');
+      updateFilterState();
       // 各記事の頭に見出し（日付・分野・タイトル・六角形の文字）を付ける
       posts.forEach(p => {
         const h = document.createElement('div');
@@ -1232,16 +1222,15 @@
     }
 
     // ---------- 分野フィルタ ----------
-    function setCount(label, n) {
-      document.getElementById('notesCount').textContent = label + ' (' + String(n).padStart(2, '0') + ')';
+    function setNotesTitle(label) {
+      document.getElementById('notesCount').textContent = label;
     }
-    function updateFilterCounts() {
+    function updateFilterState() {
       document.querySelectorAll('#filters .fchip').forEach(chip => {
         const f = chip.dataset.field;
         const n = f === 'all' ? posts.length : posts.filter(p => p.dataset.field === f).length;
         const label = chip.dataset.label || chip.textContent.trim();
         chip.dataset.label = label;
-        chip.innerHTML = label + '<span class="fchip-count">' + n + '</span>';
         chip.classList.toggle('is-empty', f !== 'all' && n === 0);
       });
     }
@@ -1253,14 +1242,12 @@
           c.classList.toggle('on', on);
           c.setAttribute('aria-selected', on ? 'true' : 'false');
         });
-        let n = 0;
         document.querySelectorAll('#allNotes .note-item').forEach(li => {
           const show = f === 'all' || li.dataset.field === f;
           li.hidden = !show;
-          if (show) n++;
         });
         const label = chip.dataset.label || chip.textContent.trim();
-        setCount(f === 'all' ? 'すべての記事' : label, n);
+        setNotesTitle(f === 'all' ? 'すべての記事' : label);
       });
     });
 
