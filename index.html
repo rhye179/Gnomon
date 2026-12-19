@@ -435,7 +435,7 @@
       .home-aurora { transition: none; }
     }
 
-    /* ---------- ホーム全体：時間変化で揺らぐオーロラ背景 ---------- */
+    /* ---------- ホーム全体：時間変化＋アクション連動オーロラ背景 ---------- */
     .home-aurora {
       position: fixed;
       inset: 0;
@@ -451,6 +451,11 @@
       visibility: visible;
     }
     html[data-init-route] .home-aurora { display: none; }
+    .aurora-stage {
+      position: absolute;
+      inset: -6%;
+      will-change: transform;
+    }
     .aurora-blob {
       position: absolute;
       border-radius: 50%;
@@ -461,34 +466,45 @@
       animation-play-state: paused;
     }
     .home-aurora .blob-1 {
-      width: 64vmax; height: 52vmax; top: -18vh; left: -12vw;
+      width: 64vmax; height: 52vmax; top: -16vh; left: -10vw;
       background: radial-gradient(circle at 42% 42%, var(--accent-lime), transparent 70%);
-      opacity: 0.34;
+      opacity: 0.32;
       animation: auroraSway1 17s ease-in-out infinite;
     }
     .home-aurora .blob-2 {
       width: 68vmax; height: 56vmax; top: -10vh; left: 22vw;
-      background: radial-gradient(circle at 50% 46%, var(--accent-magenta), transparent 68%);
-      opacity: 0.42;
+      background: radial-gradient(circle at 50% 46%, #22d3ee, transparent 68%);
+      opacity: 0.36;
       animation: auroraSway2 23s ease-in-out infinite;
     }
     .home-aurora .blob-3 {
-      width: 62vmax; height: 58vmax; top: 8vh; right: -14vw;
-      background: radial-gradient(circle at 55% 45%, var(--accent-purple), transparent 68%);
-      opacity: 0.48;
+      width: 62vmax; height: 58vmax; top: 8vh; right: -12vw;
+      background: radial-gradient(circle at 55% 45%, #10b981, transparent 68%);
+      opacity: 0.40;
       animation: auroraSway3 19s ease-in-out infinite;
     }
     .home-aurora .blob-4 {
-      width: 74vmax; height: 62vmax; bottom: -22vh; left: -10vw;
-      background: radial-gradient(circle at 46% 54%, var(--accent-purple-deep), transparent 70%);
-      opacity: 0.56;
+      width: 74vmax; height: 62vmax; bottom: -20vh; left: -8vw;
+      background: radial-gradient(circle at 46% 54%, #1d4ed8, transparent 70%);
+      opacity: 0.52;
       animation: auroraSway4 25s ease-in-out infinite;
     }
     .home-aurora .blob-5 {
-      width: 66vmax; height: 54vmax; bottom: -20vh; right: -8vw;
-      background: radial-gradient(circle at 52% 52%, var(--accent-magenta) 0%, var(--accent-purple) 42%, transparent 72%);
-      opacity: 0.36;
+      width: 66vmax; height: 54vmax; bottom: -18vh; right: -6vw;
+      background: radial-gradient(circle at 52% 52%, #0ea5e9 0%, #0d9488 46%, transparent 72%);
+      opacity: 0.38;
       animation: auroraSway5 21s ease-in-out infinite;
+    }
+    .home-aurora .blob-react {
+      width: 44vmax;
+      height: 44vmax;
+      left: 0;
+      top: 0;
+      margin-left: -22vmax;
+      margin-top: -22vmax;
+      background: radial-gradient(circle at 50% 50%, rgba(216, 245, 0, 0.72) 0%, rgba(34, 211, 238, 0.42) 44%, transparent 72%);
+      filter: blur(88px);
+      opacity: 0;
     }
     .home-aurora::after {
       content: "";
@@ -499,24 +515,24 @@
         linear-gradient(180deg, rgba(15, 14, 20, 0.14) 0%, rgba(15, 14, 20, 0.34) 55%, rgba(15, 14, 20, 0.52) 100%);
     }
     @keyframes auroraSway1 {
-      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg); opacity: 0.30; }
-      33%      { transform: translate3d(14%, 12%, 0) scale(1.14, 0.94) rotate(8deg); opacity: 0.42; }
-      66%      { transform: translate3d(6%, 22%, 0) scale(0.94, 1.12) rotate(-6deg); opacity: 0.28; }
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg); opacity: 0.28; }
+      33%      { transform: translate3d(14%, 12%, 0) scale(1.14, 0.94) rotate(8deg); opacity: 0.40; }
+      66%      { transform: translate3d(6%, 22%, 0) scale(0.94, 1.12) rotate(-6deg); opacity: 0.26; }
     }
     @keyframes auroraSway2 {
-      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1.04, 0.96) rotate(0deg); opacity: 0.40; }
-      30%      { transform: translate3d(-12%, 14%, 0) scale(0.92, 1.14) rotate(-9deg); opacity: 0.50; }
-      65%      { transform: translate3d(10%, 6%, 0) scale(1.12, 0.94) rotate(7deg); opacity: 0.34; }
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1.04, 0.96) rotate(0deg); opacity: 0.34; }
+      30%      { transform: translate3d(-12%, 14%, 0) scale(0.92, 1.14) rotate(-9deg); opacity: 0.44; }
+      65%      { transform: translate3d(10%, 6%, 0) scale(1.12, 0.94) rotate(7deg); opacity: 0.28; }
     }
     @keyframes auroraSway3 {
-      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1.04) rotate(0deg); opacity: 0.44; }
-      38%      { transform: translate3d(-14%, -8%, 0) scale(1.14, 0.92) rotate(10deg); opacity: 0.56; }
-      72%      { transform: translate3d(-6%, 16%, 0) scale(0.92, 1.12) rotate(-8deg); opacity: 0.38; }
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1.04) rotate(0deg); opacity: 0.36; }
+      38%      { transform: translate3d(-14%, -8%, 0) scale(1.14, 0.92) rotate(10deg); opacity: 0.48; }
+      72%      { transform: translate3d(-6%, 16%, 0) scale(0.92, 1.12) rotate(-8deg); opacity: 0.32; }
     }
     @keyframes auroraSway4 {
-      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg); opacity: 0.52; }
-      35%      { transform: translate3d(16%, -12%, 0) scale(1.16, 0.94) rotate(-7deg); opacity: 0.64; }
-      70%      { transform: translate3d(8%, -4%, 0) scale(0.96, 1.12) rotate(6deg); opacity: 0.46; }
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg); opacity: 0.46; }
+      35%      { transform: translate3d(16%, -12%, 0) scale(1.16, 0.94) rotate(-7deg); opacity: 0.58; }
+      70%      { transform: translate3d(8%, -4%, 0) scale(0.96, 1.12) rotate(6deg); opacity: 0.42; }
     }
     @keyframes auroraSway5 {
       0%, 100% { transform: translate3d(0%, 0%, 0) scale(1.02, 0.98) rotate(0deg); opacity: 0.32; }
@@ -1285,12 +1301,15 @@
   </script>
 </head>
 <body class="is-home">
-  <div class="home-aurora" aria-hidden="true">
-    <div class="aurora-blob blob-1"></div>
-    <div class="aurora-blob blob-2"></div>
-    <div class="aurora-blob blob-3"></div>
-    <div class="aurora-blob blob-4"></div>
-    <div class="aurora-blob blob-5"></div>
+  <div class="home-aurora" id="homeAurora" aria-hidden="true">
+    <div class="aurora-stage" id="auroraStage">
+      <div class="aurora-blob blob-1"></div>
+      <div class="aurora-blob blob-2"></div>
+      <div class="aurora-blob blob-3"></div>
+      <div class="aurora-blob blob-4"></div>
+      <div class="aurora-blob blob-5"></div>
+      <div class="aurora-blob blob-react" id="auroraReact"></div>
+    </div>
   </div>
   <div class="noise-overlay" aria-hidden="true"></div>
   <div class="read-progress" aria-hidden="true"><div class="read-progress-bar" id="readProgressBar"></div></div>
@@ -1508,6 +1527,7 @@
       hideEqPreview();
       updateReadProgress();
       updateNavScroll();
+      if (typeof syncHomeAuroraRoute === 'function') syncHomeAuroraRoute(page === 'home');
 
       const nextView = document.getElementById('page-' + page);
       if (animate && nextView && !reducedMotionQuery.matches) {
@@ -1610,6 +1630,197 @@
     }
     window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); scheduleFitActiveMath(); updateCatIndicator({ instant: true }); }, { passive: true });
     updateNavScroll();
+
+    // ---------- ホームオーロラ：ポインター・スクロール・ホバー・クリック連動 ----------
+    const auroraStageEl = document.getElementById('auroraStage');
+    const auroraReactEl = document.getElementById('auroraReact');
+    const HOME_AURORA_TARGETS = '#page-home .note-item, #page-home .link-btn, #page-home .hero-fractal-wrap, header.site-nav button';
+    const auroraState = {
+      raf: 0,
+      nx: 0, ny: 0, tnx: 0, tny: 0,
+      rx: window.innerWidth * 0.5, ry: window.innerHeight * 0.35,
+      trx: window.innerWidth * 0.5, try: window.innerHeight * 0.35,
+      scroll: 0, tScroll: 0,
+      boost: 0, tBoost: 0,
+      pulse: 0,
+      pointerInside: false,
+      activeEl: null,
+    };
+
+    function isHomeAuroraActive() {
+      return document.body.classList.contains('is-home') && !reducedMotionQuery.matches && auroraStageEl && auroraReactEl;
+    }
+
+    function updateAuroraScrollTarget() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      auroraState.tScroll = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    }
+
+    function updateAuroraElementTarget(el) {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      auroraState.trx = rect.left + rect.width * 0.5;
+      auroraState.try = rect.top + rect.height * 0.5;
+      auroraState.tnx = (auroraState.trx / Math.max(1, window.innerWidth)) - 0.5;
+      auroraState.tny = (auroraState.try / Math.max(1, window.innerHeight)) - 0.5;
+    }
+
+    function tickHomeAurora() {
+      auroraState.raf = 0;
+      if (!isHomeAuroraActive()) return;
+      const s = auroraState;
+      if (s.activeEl && s.activeEl.isConnected) {
+        const rect = s.activeEl.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        s.trx += (cx - s.trx) * 0.25;
+        s.try += (cy - s.try) * 0.25;
+      }
+
+      const ease = 0.08;
+      s.nx += (s.tnx - s.nx) * ease;
+      s.ny += (s.tny - s.ny) * ease;
+      s.rx += (s.trx - s.rx) * 0.11;
+      s.ry += (s.try - s.ry) * 0.11;
+      s.scroll += (s.tScroll - s.scroll) * 0.1;
+      s.boost += (s.tBoost - s.boost) * 0.09;
+      s.pulse *= 0.91;
+      if (s.pulse < 0.002) s.pulse = 0;
+
+      const stageX = (-s.nx * 36).toFixed(2);
+      const stageY = (-s.ny * 26 - s.scroll * 52).toFixed(2);
+      const stageScale = (1 + s.scroll * 0.045 + s.boost * 0.018 + s.pulse * 0.032).toFixed(4);
+      const stageRot = (s.nx * 2.2 + s.scroll * 2.8).toFixed(2);
+      auroraStageEl.style.transform = `translate3d(${stageX}px, ${stageY}px, 0) scale(${stageScale}) rotate(${stageRot}deg)`;
+
+      const reactScale = (0.78 + s.boost * 0.42 + s.pulse * 0.55).toFixed(4);
+      const reactOpacity = Math.min(0.68, s.boost * 0.46 + s.pulse * 0.42).toFixed(3);
+      auroraReactEl.style.transform = `translate3d(${s.rx.toFixed(1)}px, ${s.ry.toFixed(1)}px, 0) scale(${reactScale})`;
+      auroraReactEl.style.opacity = reactOpacity;
+
+      const settled =
+        Math.abs(s.tnx - s.nx) < 0.0005 &&
+        Math.abs(s.tny - s.ny) < 0.0005 &&
+        Math.abs(s.trx - s.rx) < 0.3 &&
+        Math.abs(s.try - s.ry) < 0.3 &&
+        Math.abs(s.tScroll - s.scroll) < 0.0005 &&
+        Math.abs(s.tBoost - s.boost) < 0.001 &&
+        s.pulse === 0;
+      if (!settled) {
+        auroraState.raf = requestAnimationFrame(tickHomeAurora);
+      }
+    }
+
+    function kickHomeAurora() {
+      if (!isHomeAuroraActive() || auroraState.raf) return;
+      auroraState.raf = requestAnimationFrame(tickHomeAurora);
+    }
+
+    function syncHomeAuroraRoute(isHome) {
+      if (!isHome) {
+        if (auroraState.raf) {
+          cancelAnimationFrame(auroraState.raf);
+          auroraState.raf = 0;
+        }
+        auroraState.activeEl = null;
+        auroraState.tBoost = 0;
+        auroraState.pulse = 0;
+        return;
+      }
+      updateAuroraScrollTarget();
+      auroraState.trx = window.innerWidth * 0.5;
+      auroraState.try = window.innerHeight * 0.34;
+      auroraState.pulse = 0.42;
+      kickHomeAurora();
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (!isHomeAuroraActive()) return;
+      auroraState.pointerInside = true;
+      auroraState.tnx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+      auroraState.tny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+      if (!auroraState.activeEl) {
+        auroraState.trx = e.clientX;
+        auroraState.try = e.clientY;
+        auroraState.tBoost = 0.34;
+      } else {
+        const rect = auroraState.activeEl.getBoundingClientRect();
+        auroraState.trx = (rect.left + rect.width * 0.5) * 0.65 + e.clientX * 0.35;
+        auroraState.try = (rect.top + rect.height * 0.5) * 0.65 + e.clientY * 0.35;
+      }
+      kickHomeAurora();
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', e => {
+      if (!isHomeAuroraActive()) return;
+      auroraState.trx = e.clientX;
+      auroraState.try = e.clientY;
+      auroraState.tnx = (e.clientX / Math.max(1, window.innerWidth)) - 0.5;
+      auroraState.tny = (e.clientY / Math.max(1, window.innerHeight)) - 0.5;
+      auroraState.pulse = 1;
+      kickHomeAurora();
+    }, { passive: true });
+
+    document.addEventListener('pointerover', e => {
+      if (!isHomeAuroraActive()) return;
+      const target = e.target.closest(HOME_AURORA_TARGETS);
+      if (!target || target === auroraState.activeEl) return;
+      auroraState.activeEl = target;
+      updateAuroraElementTarget(target);
+      auroraState.tBoost = target.classList.contains('hero-fractal-wrap') ? 0.85 : 0.72;
+      kickHomeAurora();
+    }, { passive: true });
+
+    document.addEventListener('pointerout', e => {
+      if (!auroraState.activeEl) return;
+      const target = e.target.closest(HOME_AURORA_TARGETS);
+      if (!target || target !== auroraState.activeEl) return;
+      if (e.relatedTarget && target.contains(e.relatedTarget)) return;
+      auroraState.activeEl = null;
+      auroraState.tBoost = auroraState.pointerInside ? 0.34 : 0;
+      kickHomeAurora();
+    }, { passive: true });
+
+    document.addEventListener('focusin', e => {
+      if (!isHomeAuroraActive()) return;
+      const target = e.target.closest(HOME_AURORA_TARGETS);
+      if (!target) return;
+      auroraState.activeEl = target;
+      updateAuroraElementTarget(target);
+      auroraState.tBoost = 0.72;
+      kickHomeAurora();
+    });
+
+    document.addEventListener('focusout', e => {
+      if (!auroraState.activeEl) return;
+      if (e.target.closest(HOME_AURORA_TARGETS) === auroraState.activeEl) {
+        auroraState.activeEl = null;
+        auroraState.tBoost = auroraState.pointerInside ? 0.34 : 0;
+        kickHomeAurora();
+      }
+    });
+
+    document.addEventListener('mouseleave', () => {
+      auroraState.pointerInside = false;
+      auroraState.activeEl = null;
+      auroraState.tnx = 0;
+      auroraState.tny = 0;
+      auroraState.tBoost = 0;
+      kickHomeAurora();
+    });
+
+    window.addEventListener('scroll', () => {
+      if (!isHomeAuroraActive()) return;
+      updateAuroraScrollTarget();
+      kickHomeAurora();
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      if (!isHomeAuroraActive()) return;
+      updateAuroraScrollTarget();
+      if (auroraState.activeEl) updateAuroraElementTarget(auroraState.activeEl);
+      kickHomeAurora();
+    }, { passive: true });
 
     // ---------- 記事を articles/ から読み込む ----------
     //   articles/list.txt に書いたファイル名の順に、articles/（名前）.html を読み込んで #posts に入れる。
