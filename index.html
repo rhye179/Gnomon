@@ -7,7 +7,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -16,28 +16,44 @@
 
   <style>
     :root {
-      --bg-paper: #ffffff;
-      --ink: #141518;
-      --text-secondary: #525866;
-      --text-muted: #868c98;
-      --border-hairline: #e2e4e9;
-      --surface-subtle: #f7f8fa;
-      --accent-cobalt: #1d4ed8;
-      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-      --content-width: 740px;
+      /* 1. カラー（ダーク・バグ / Bug Dark Mode） */
+      --bg-paper: #0f0e14;
+      --surface-subtle: #181624;
+      --surface-elevated: #181624;
+      --border-hairline: #2a263a;
+      --ink: #efeff6;
+      --text-secondary: #b4b0c7;
+      --text-muted: #7f7a96;
+
+      /* 多色アクセント（蛍光ライム・紫・マゼンタ） */
+      --accent-lime: #d8f500;
+      --accent-purple: #a855f7;
+      --accent-magenta: #f43f97;
+      --accent-cobalt: var(--accent-lime);
+      --accent-lime-bg: rgba(216, 245, 0, 0.14);
+      --accent-magenta-bg: rgba(244, 63, 151, 0.12);
+      --accent-magenta-border: rgba(244, 63, 151, 0.45);
+
+      /* 5. フォント（欧文 Geist + 和文 Noto Sans JP 統一 / 等幅 Geist Mono） */
+      --font-sans: 'Geist', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', monospace;
+
+      /* 2 & 3. 読書幅・角丸統一（2px） */
+      --content-width: 660px;
+      --radius: 2px;
       /* 六角形（pointy-top）の切り抜き形。小物のアイコンに使い回す */
       --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg-paper);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 15.5px;
-      line-height: 1.85;
+      font-size: 15.25px;
+      line-height: 1.88;
       letter-spacing: 0.015em;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
@@ -47,6 +63,11 @@
       max-width: var(--content-width);
       margin: 0 auto;
       padding: 24px 24px 72px;
+    }
+    @media (min-width: 1180px) {
+      body.is-article .site-wrapper {
+        max-width: 1140px;
+      }
     }
 
     /* ---------- ヘッダー ---------- */
@@ -81,19 +102,14 @@
     .page-view.active { display: block; }
 
     /* ---------- トップ：ワードマーク ---------- */
-    .hero-fig { margin: 0 -48px; }
+    .hero-fig { margin: 10px -48px 0; }
     .hero-fig svg { display: block; width: 100%; height: auto; }
-    .hero-meta {
-      display: flex; justify-content: space-between; gap: 12px;
-      font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
-      margin-top: 4px;
-    }
     @media (max-width: 640px) {
-      .hero-fig { margin: 0 -24px; }
+      .hero-fig { margin: 6px -24px 0; }
     }
 
     /* 黄金比で縮んでいく六角形の罫線（ノーモン＝相似に育つ図形） */
-    svg.hex-rule { display: block; width: 100%; height: 14px; margin: 18px 0 40px; }
+    svg.hex-rule { display: block; width: 100%; height: 14px; margin: 14px 0 40px; }
 
     .intro-kicker {
       font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
@@ -106,106 +122,286 @@
     /* ---------- セクション見出し ---------- */
     .section-header {
       display: flex; justify-content: space-between; align-items: baseline;
-      margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--ink);
+      margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--accent-purple);
     }
     .section-title {
       font-size: 12.5px; font-family: var(--font-mono); font-weight: 500;
       color: var(--ink); letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
     }
     .section-title::before {
       content: ""; display: inline-block; width: 8px; height: 9px; margin-right: 8px;
-      background: var(--ink); clip-path: var(--hex); vertical-align: -1px;
+      background: var(--accent-lime); clip-path: var(--hex); vertical-align: -1px;
     }
     .link-btn {
       font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary);
-      background: none; border: none; cursor: pointer;
+      background: none; border: none; cursor: pointer; transition: color 0.15s ease;
     }
-    .link-btn:hover { color: var(--ink); }
+    .link-btn:hover { color: var(--accent-lime); }
 
     /* ---------- ノート一覧 ---------- */
     .note-list { list-style: none; }
     .note-item {
       display: grid; grid-template-columns: 72px 1fr; gap: 20px; align-items: start;
-      padding: 22px 0; border-bottom: 1px solid var(--border-hairline); cursor: pointer;
+      padding: 20px 8px; margin: 0 -8px;
+      border-bottom: 1px solid var(--border-hairline); cursor: pointer;
+      transition: background-color 0.12s ease;
     }
+    .note-item:hover { background-color: var(--surface-subtle); }
     .note-item[hidden] { display: none; }
-    .note-item:hover .note-item-title { color: var(--accent-cobalt); }
+    .note-item:hover .note-item-title { color: var(--accent-lime); }
     .thumb svg { display: block; width: 72px; height: 72px; }
     @media (max-width: 640px) {
       .note-item { grid-template-columns: 56px 1fr; gap: 14px; }
       .thumb svg { width: 56px; height: 56px; }
     }
     .note-meta {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px;
-      font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-bottom: 6px;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); margin-bottom: 7px;
+      font-variant-numeric: tabular-nums;
     }
-    .note-tag { color: var(--text-secondary); font-size: 11px; }
-    .note-tag::before, .fchip::before {
-      content: ""; display: inline-block; width: 6px; height: 7px; margin-right: 6px;
-      background: currentColor; clip-path: var(--hex); vertical-align: 0;
+    .note-tag {
+      font-family: var(--font-sans); font-size: 11px; font-weight: 500; letter-spacing: 0.02em;
+      color: var(--text-secondary); background: transparent;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius); padding: 0 6px; line-height: 1.5;
     }
-    .note-item-title { font-size: 17px; font-weight: 600; line-height: 1.5; margin-bottom: 6px; }
-    .note-item-abstract { font-size: 14px; color: var(--text-secondary); line-height: 1.75; }
+    .note-item-title {
+      font-size: 17px; font-weight: 600; line-height: 1.5; margin-bottom: 6px;
+      transition: color 0.15s ease;
+      font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
+    }
+    .note-item-abstract {
+      font-size: 14px; color: var(--text-secondary); line-height: 1.75;
+      text-wrap: pretty; font-kerning: normal;
+    }
 
-    /* 分野フィルタ */
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+    /* 分野フィルタ（ゼロレイアウトシフト・タブ） */
+    .filters {
+      display: flex; flex-wrap: nowrap; gap: 0;
+      margin: -8px 0 8px; border-bottom: 1px solid var(--border-hairline);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
     .fchip {
-      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
-      background: #fff; border: 1px solid var(--border-hairline); border-radius: 999px;
-      padding: 3px 11px; cursor: pointer;
+      position: relative; display: inline-flex; align-items: baseline; gap: 5px;
+      flex-shrink: 0; white-space: nowrap;
+      font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; letter-spacing: 0.005em;
+      color: var(--text-muted); background: none; border: none;
+      padding: 11px 10px 10px; cursor: pointer; transition: color 0.15s ease;
     }
-    .fchip:hover { color: var(--ink); border-color: var(--text-muted); }
-    .fchip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .fchip:first-child { padding-left: 0; }
+    .fchip:hover { color: var(--ink); }
+    .fchip.is-empty { opacity: 0.45; }
+    .fchip.is-empty:hover { opacity: 0.8; }
+    .fchip.on {
+      color: var(--ink); font-weight: 500; opacity: 1;
+      text-shadow: 0.015em 0 0 currentColor;
+    }
+    .fchip.on::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 2px; background: var(--accent-lime);
+    }
+    .fchip-count {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 400;
+      color: var(--text-muted); font-variant-numeric: tabular-nums;
+    }
+    .fchip.on .fchip-count { color: var(--text-secondary); }
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-lime); outline-offset: 2px; border-radius: var(--radius);
+    }
 
-    /* ---------- 記事 ---------- */
+    /* ---------- 記事（660px + 広幅時 1180px〜 左スティッキー目次 & 右Tufte傍注） ---------- */
+    .article-shell { position: relative; }
+    .article-toc { display: none; }
+    @media (min-width: 1180px) {
+      .article-shell {
+        display: grid;
+        grid-template-columns: 200px 660px 210px;
+        gap: 32px;
+        align-items: start;
+      }
+      .article-toc.has-items {
+        display: block;
+        position: sticky;
+        top: 32px;
+        padding-top: 6px;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .article-main { grid-column: 2; min-width: 0; }
+    }
+    .toc-title {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline);
+    }
+    .toc-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .toc-list a {
+      display: flex; align-items: baseline; gap: 7px;
+      color: var(--text-muted); text-decoration: none;
+      padding-left: 8px; border-left: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .toc-list a:hover { color: var(--ink); }
+    .toc-list a.active {
+      color: var(--accent-lime); border-left-color: var(--accent-lime); font-weight: 500;
+    }
+    .toc-num {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted);
+      flex: none; font-variant-numeric: tabular-nums;
+    }
+    .toc-list a.active .toc-num { color: var(--accent-lime); }
+
+    /* Tufte 傍注（広幅時は右余白、狭幅時はインライン） */
+    .sidenote-ref {
+      font-family: var(--font-mono); font-size: 0.72em; font-weight: 600;
+      color: var(--accent-magenta); vertical-align: super; margin-left: 2px;
+    }
+    .sidenote {
+      margin: -8px 0 18px; padding: 8px 12px;
+      border-left: 2px solid var(--accent-magenta);
+      background: var(--surface-subtle);
+      font-size: 12.5px; line-height: 1.7; color: var(--text-secondary);
+    }
+    .sidenote-num {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--accent-magenta); margin-right: 5px; font-variant-numeric: tabular-nums;
+    }
+    @media (min-width: 1180px) {
+      .sidenote {
+        float: right; clear: right;
+        width: 210px; margin: 2px -242px 14px 0;
+        padding: 0 0 0 12px;
+        border-left: 1.5px solid var(--accent-magenta);
+        background: transparent;
+        font-size: 12px; line-height: 1.65;
+      }
+    }
+
     .back-link { margin-bottom: 24px; display: inline-block; }
     .article-header {
       display: grid; grid-template-columns: 1fr 112px; gap: 24px; align-items: end;
-      margin-bottom: 36px; padding-bottom: 22px; border-bottom: 1px solid var(--ink);
+      margin-bottom: 36px; padding-bottom: 22px; border-bottom: 1.5px solid var(--accent-purple);
     }
     .article-header svg { display: block; width: 112px; height: 112px; }
-    .article-title { font-size: 25px; font-weight: 700; line-height: 1.45; margin-top: 8px; }
+    .article-title {
+      font-size: 25px; font-weight: 700; line-height: 1.45; margin-top: 8px;
+      font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
+    }
     @media (max-width: 640px) {
       .article-header { grid-template-columns: 1fr 76px; gap: 14px; }
       .article-header svg { width: 76px; height: 76px; }
       .article-title { font-size: 21px; }
     }
 
-    .article-body p { margin-bottom: 20px; }
+    .article-body p { margin-bottom: 20px; text-wrap: pretty; font-kerning: normal; }
     .article-body h2 {
       display: flex; align-items: center; gap: 12px;
       font-size: 18px; font-weight: 700; margin: 44px 0 16px;
+      scroll-margin-top: 28px;
+      font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
     }
     .num-box {
       flex: none; display: inline-flex; align-items: center; justify-content: center;
-      width: 30px; height: 30px; border: 1px solid #c9ced8; background: #fff;
+      width: 30px; height: 30px; border: 1px solid var(--accent-purple);
+      background: var(--surface-subtle); border-radius: var(--radius);
     }
     .num-box svg { width: 24px; height: 24px; display: block; }
 
-    /* 定理枠（シンプル） */
-    .theorem-box {
-      margin: 28px 0; padding: 18px 22px;
-      border-left: 2.5px solid var(--ink);
-      background-color: rgba(248, 249, 251, 0.85);
+    /* 4. 学術パーツ：スイス・モノグラフ（上下罫線・塗り無し・中抜き六角Q.E.D.） */
+    .theorem-box,
+    .acad-block {
+      margin: 30px 0; padding: 14px 0 16px;
+      border-top: 1.5px solid var(--accent-lime);
+      border-bottom: 1px solid var(--border-hairline);
+      background: transparent;
     }
-    .theorem-label { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; display: block; }
+    .theorem-box.is-def,
+    .acad-block.is-def {
+      border-top: 1.5px solid var(--accent-magenta);
+    }
+    .theorem-label,
+    .acad-header {
+      display: flex; align-items: baseline; gap: 10px;
+      margin-bottom: 8px;
+    }
+    .theorem-label {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--accent-lime-bg); color: var(--accent-lime);
+      padding: 1px 6px; border-radius: var(--radius);
+      font-variant-numeric: tabular-nums;
+    }
+    .theorem-box.is-def .theorem-label {
+      background: var(--accent-magenta-bg); color: var(--accent-magenta);
+    }
+    .acad-kind {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--accent-lime-bg); color: var(--accent-lime);
+      padding: 1px 6px; border-radius: var(--radius);
+      font-variant-numeric: tabular-nums;
+    }
+    .acad-block.is-def .acad-kind {
+      background: var(--accent-magenta-bg); color: var(--accent-magenta);
+    }
+    .acad-name { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .theorem-box > p:last-child,
+    .acad-block > p:last-child { margin-bottom: 0; }
+
+    .proof-block { margin: 20px 0 28px; padding: 4px 0; }
+    .proof-block::after { content: ""; display: block; clear: both; }
+    .proof-lead {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--accent-lime-bg); color: var(--accent-lime);
+      padding: 1px 6px; border-radius: var(--radius); margin-right: 10px;
+    }
+    .qed-mark {
+      display: inline-flex; align-items: center; float: right;
+      margin-top: 4px; color: var(--accent-lime);
+    }
+    .qed-svg { width: 11px; height: 12px; display: block; }
+    .qed-svg polygon { fill: none; stroke: currentColor; stroke-width: 1.35; }
 
     .math-display { margin: 24px 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
 
-    /* 図枠（シンプル）。図は TikZ で描いてビルド時に SVG にしたもの */
+    /* 図枠：スイス・モノグラフ（上下罫線・塗り無し） */
     .figure-block {
-      margin: 32px 0; padding: 24px;
-      border: 1px solid var(--border-hairline); text-align: center;
+      margin: 32px 0; padding: 24px 0 18px;
+      border: none;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: transparent; text-align: left;
     }
-    .figure-block svg.tikz { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+    .figure-block svg.tikz {
+      display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto;
+    }
+    /* pdf2svg/dvisvgm 由来の黒線図版をダーク背景へ自動反転 */
+    .figure-block svg.tikz:not([data-theme="dark"]) {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
     .tikz-src { margin-top: 12px; text-align: left; }
     .tikz-src summary { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); cursor: pointer; }
     .tikz-src pre {
       margin-top: 8px; padding: 12px 14px; overflow-x: auto;
       background: var(--surface-subtle); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
       font-family: var(--font-mono); font-size: 11.5px; line-height: 1.6; color: var(--text-secondary);
     }
-    .figure-caption { margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
+    .figure-caption {
+      margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-hairline);
+      font-size: 13px; color: var(--text-secondary); text-align: left;
+    }
+    .figure-caption:has(.fig-num) {
+      display: grid; grid-template-columns: 76px 1fr; gap: 12px;
+    }
+    .fig-num {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
+      color: var(--accent-purple); font-variant-numeric: tabular-nums;
+    }
 
     /* ---------- フッター ---------- */
     footer.site-footer { margin-top: 72px; }
@@ -213,12 +409,13 @@
     .colophon {
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px;
       font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
-    .katex { font-size: 1.06em; }
+    .katex { font-size: 1.05em; }
     .tex-error {
-      font-family: var(--font-mono); font-size: 12px; color: #b42318;
-      background: #fef3f2; outline: 1px dashed #b42318; padding: 0 4px;
+      font-family: var(--font-mono); font-size: 12px; color: #fda4af;
+      background: var(--accent-magenta-bg); outline: 1px dashed var(--accent-magenta); padding: 0 4px;
     }
 
     /* ---------- 記事本文の追加要素（コード・リスト） ---------- */
@@ -227,101 +424,117 @@
     .article-body code {
       font-family: var(--font-mono); font-size: 0.86em;
       background: var(--surface-subtle); border: 1px solid var(--border-hairline);
-      border-radius: 3px; padding: 0 4px;
+      border-radius: var(--radius); padding: 0 4px;
     }
     .article-body pre {
       margin: 0 0 20px; padding: 14px 16px; overflow-x: auto;
       background: var(--surface-subtle); border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
       font-family: var(--font-mono); font-size: 12px; line-height: 1.7; color: var(--ink);
     }
     .article-body pre code { background: none; border: none; padding: 0; font-size: inherit; }
     .article-body :not(pre) > code { overflow-wrap: anywhere; }   /* 長いコマンドも折り返す */
     .article-body pre { max-width: 100%; }
-    .figure-block svg.tikz { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
 
     /* 記事：#posts の中で表示中の1本だけを見せる */
     .post { display: none; }
     .post.active { display: block; }
     .post-abstract { display: none; }   /* 説明は一覧カード用 */
     /* PDF ビューア：各ページを画像として縦に並べる（スマホでも表示できる） */
-    .pdf-view { margin: 8px 0 24px; border: 1px solid var(--border-hairline); background: var(--surface-subtle); }
+    .pdf-view { margin: 8px 0 24px; border: 1px solid var(--border-hairline); border-radius: var(--radius); background: var(--surface-subtle); }
     .pdf-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      padding: 8px 12px; border-bottom: 1px solid var(--border-hairline); background: #fff;
+      padding: 9px 14px; border-bottom: 1px solid var(--border-hairline); background: var(--surface-elevated);
       font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
     }
     .pdf-bar a { color: var(--ink); }
     .pdf-pages { padding: 12px; }
     .pdf-pages canvas {
       display: block; width: 100%; height: auto; background: #fff;
-      box-shadow: 0 1px 4px rgba(20, 21, 24, 0.12); margin: 0 auto 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); margin: 0 auto 12px;
     }
     .pdf-msg { padding: 18px 14px; font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
-    .pdf-msg input { margin-top: 8px; font-family: var(--font-mono); font-size: 12px; max-width: 100%; }
+    .pdf-msg input { margin-top: 8px; font-family: var(--font-mono); font-size: 12px; max-width: 100%; color: var(--ink); }
     .pdf-preview { position: relative; display: block; width: 100%; padding: 12px; border: none; background: none; cursor: zoom-in; }
-    .pdf-preview canvas { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgba(20, 21, 24, 0.12); }
-    .pdf-bar button { font-family: var(--font-mono); font-size: 11.5px; color: #fff; background: var(--ink); border: none; border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+    .pdf-preview canvas { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35); }
+    .pdf-bar button {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      color: #0f0e14; background: var(--accent-lime);
+      border: none; border-radius: var(--radius); padding: 5px 13px; cursor: pointer;
+    }
 
     /* ---------- 教材リスト（授業回ごとに資料を並べる） ---------- */
     .materials { margin: 8px 0 24px; }
-    details.unit { border: 1px solid var(--border-hairline); border-radius: 12px; margin-bottom: 14px; background: #fff; }
+    details.unit {
+      border: 1px solid var(--border-hairline); border-radius: var(--radius);
+      margin-bottom: 14px; background: var(--surface-elevated);
+    }
     details.unit > summary {
       list-style: none; cursor: pointer; display: flex; align-items: flex-start; gap: 12px;
-      padding: 16px 18px; font-size: 16.5px; font-weight: 700; line-height: 1.5;
+      padding: 15px 18px; font-size: 16px; font-weight: 700; line-height: 1.5;
+      font-feature-settings: "palt" 1;
     }
     details.unit > summary::-webkit-details-marker { display: none; }
     details.unit > summary::before {
-      content: ""; flex: none; width: 28px; height: 28px; border-radius: 50%;
-      background: var(--surface-subtle) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23141518' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 12px no-repeat;
+      content: ""; flex: none; width: 24px; height: 24px; border-radius: var(--radius);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23d8f500' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 12px no-repeat;
       transform: rotate(-90deg); transition: transform .25s ease;
     }
     details.unit[open]:not(.closing) > summary::before { transform: none; }   /* .closing は閉じる途中（JS が付ける） */
-    .unit-body { padding: 0 18px 6px 58px; }
+    .unit-body { padding: 0 18px 6px 54px; }
     .unit-body > p { font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 10px; }
     @media (max-width: 640px) { .unit-body { padding: 0 16px 6px; } }
     a.res {
-      display: flex; align-items: center; gap: 14px; padding: 13px 0;
+      display: flex; align-items: center; gap: 14px; padding: 12px 0;
       border-top: 1px solid var(--border-hairline); color: var(--ink); text-decoration: none; font-size: 14.5px; line-height: 1.5;
     }
-    a.res:hover .res-name { color: var(--accent-cobalt); }
-    .res-icon { flex: none; width: 30px; height: 30px; display: block; }
+    a.res:hover .res-name { color: var(--accent-lime); }
+    .res-icon { flex: none; width: 28px; height: 28px; display: block; }
 
     /* ---------- 全画面の PDF リーダー ---------- */
     body.reading { overflow: hidden; }
-    .reader { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #e7e9ee; }
+    .reader { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #09080d; }
     .reader[hidden] { display: none; }
     .reader-bar {
       flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-      background: #fff; border-bottom: 1px solid var(--border-hairline);
+      background: var(--surface-elevated); border-bottom: 1px solid var(--border-hairline);
       font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary);
     }
     .reader-bar button, .reader-zoom button {
-      font-family: var(--font-mono); font-size: 12px; color: var(--ink); background: #fff;
-      border: 1px solid var(--border-hairline); border-radius: 999px; padding: 4px 12px; cursor: pointer;
+      font-family: var(--font-mono); font-size: 12px; color: var(--ink); background: var(--bg-paper);
+      border: 1px solid var(--border-hairline); border-radius: var(--radius); padding: 4px 12px; cursor: pointer;
     }
+    .reader-bar button:hover, .reader-zoom button:hover { border-color: var(--accent-lime); color: var(--accent-lime); }
     .reader-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-family: var(--font-sans); font-size: 14px; font-weight: 600; }
-    .reader-bar a { color: var(--ink); white-space: nowrap; }
+    .reader-bar a { color: var(--accent-lime); white-space: nowrap; text-decoration: none; }
     .reader-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
     .reader-pages { margin: 0 auto; padding: 14px 10px 90px; }
-    .rpage { position: relative; width: 100%; background: #fff; margin: 0 auto 14px; box-shadow: 0 1px 5px rgba(20, 21, 24, 0.18); }
+    .rpage { position: relative; width: 100%; background: #fff; margin: 0 auto 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); }
     .rpage canvas { display: block; width: 100%; height: 100%; }
     .reader-count {
-      position: absolute; top: 64px; right: 14px; padding: 4px 12px; border-radius: 999px;
-      background: rgba(20, 21, 24, 0.82); color: #fff; font-family: var(--font-mono); font-size: 12.5px;
+      position: absolute; top: 64px; right: 14px; padding: 4px 12px; border-radius: var(--radius);
+      background: rgba(24, 22, 36, 0.92); border: 1px solid var(--border-hairline);
+      color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums;
     }
     .reader-zoom {
       position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 999px;
-      background: #fff; box-shadow: 0 2px 10px rgba(20, 21, 24, 0.18);
-      font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius);
+      background: var(--surface-elevated); border: 1px solid var(--border-hairline);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums;
     }
     .reader-zoom span { min-width: 44px; text-align: center; }
     .reader-msg { max-width: 520px; margin: 40px auto; padding: 0 20px; font-size: 13.5px; line-height: 1.8; color: var(--text-secondary); }
-    .reader-msg input { margin-top: 10px; font-family: var(--font-mono); font-size: 12px; max-width: 100%; }
+    .reader-msg input { margin-top: 10px; font-family: var(--font-mono); font-size: 12px; max-width: 100%; color: var(--ink); }
 
-    .note-tag.pdf-badge::before { display: none; }
-    .note-tag.pdf-badge { border: 1px solid var(--border-hairline); border-radius: 3px; padding: 0 5px; }
-    .empty-note { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; }
+    .note-tag.pdf-badge {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+      color: var(--accent-magenta); background: var(--accent-magenta-bg);
+      border: 1px solid var(--accent-magenta-border); padding: 0 6px;
+    }
+    .empty-note { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; padding: 24px 0; }
   </style>
 </head>
 <body>
@@ -338,10 +551,6 @@
       <figure class="hero-fig">
         <svg id="hero" role="img" aria-label="Gnomon"></svg>
       </figure>
-      <div class="hero-meta">
-        <span>Fig. 0 — Gnomon, packed in hexagons</span>
-        <span id="heroCount"></span>
-      </div>
       <svg class="hex-rule" aria-hidden="true"></svg>
 
       <!-- 自己紹介（kicker・見出し・本文）は一旦空白。あとでここに入れる -->
@@ -360,13 +569,13 @@
       <div class="section-header">
         <span class="section-title" id="notesCount">ALL ARTICLES</span>
       </div>
-      <div class="filters" id="filters">
-        <button class="fchip on" data-field="all">All</button>
-        <button class="fchip" data-field="guide">Guide</button>
-        <button class="fchip" data-field="stat">Statistical Mechanics</button>
-        <button class="fchip" data-field="quant">Quantum Mechanics</button>
-        <button class="fchip" data-field="mech">Analytical Mechanics</button>
-        <button class="fchip" data-field="math">Mathematics</button>
+      <div class="filters" id="filters" role="tablist" aria-label="分野フィルタ">
+        <button class="fchip on" data-field="all" role="tab" aria-selected="true">All</button>
+        <button class="fchip" data-field="guide" role="tab" aria-selected="false">Guide</button>
+        <button class="fchip" data-field="stat" role="tab" aria-selected="false">Statistical Mechanics</button>
+        <button class="fchip" data-field="quant" role="tab" aria-selected="false">Quantum Mechanics</button>
+        <button class="fchip" data-field="mech" role="tab" aria-selected="false">Analytical Mechanics</button>
+        <button class="fchip" data-field="math" role="tab" aria-selected="false">Mathematics</button>
       </div>
       <ul class="note-list" id="allNotes"></ul>
     </section>
@@ -377,8 +586,16 @@
          一覧カードとトップの RECENT ARTICLES はそこから自動で作られる。
          書き方は articles/_template.html と運用ガイド（#guide）を参照。 -->
     <article id="page-article" class="page-view">
-      <button class="link-btn back-link" onclick="go('articles')">&larr; Back to Articles</button>
-      <div id="posts"></div>
+      <div class="article-shell">
+        <nav class="article-toc" id="articleToc" aria-label="目次">
+          <div class="toc-title">CONTENTS</div>
+          <ul class="toc-list" id="tocList"></ul>
+        </nav>
+        <div class="article-main">
+          <button class="link-btn back-link" onclick="go('articles')">&larr; Back to Articles</button>
+          <div id="posts"></div>
+        </div>
+      </div>
     </article>
 
     <footer class="site-footer">
@@ -417,14 +634,60 @@
       else location.hash = name;
     }
 
+    let tocObserver = null;
+    function buildToc(post) {
+      const nav = document.getElementById('articleToc');
+      const list = document.getElementById('tocList');
+      if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
+      list.innerHTML = '';
+      if (!post) { nav.classList.remove('has-items'); return; }
+      const headings = Array.from(post.querySelectorAll('.article-body h2'));
+      if (!headings.length) { nav.classList.remove('has-items'); return; }
+      nav.classList.add('has-items');
+      const links = headings.map((h, i) => {
+        if (!h.id) h.id = post.id + '-sec-' + (i + 1);
+        const clone = h.cloneNode(true);
+        clone.querySelectorAll('.num-box').forEach(n => n.remove());
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.innerHTML = '<span class="toc-num">' + String(i + 1).padStart(2, '0') + '</span><span>' + clone.innerHTML.trim() + '</span>';
+        a.addEventListener('click', e => {
+          e.preventDefault();
+          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          links.forEach(l => l.classList.toggle('active', l === a));
+        });
+        li.appendChild(a);
+        list.appendChild(li);
+        return a;
+      });
+      if (links[0]) links[0].classList.add('active');
+      if (katexReady) typesetContainer(list);
+      tocObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const idx = headings.indexOf(entry.target);
+            if (idx >= 0) links.forEach((l, j) => l.classList.toggle('active', j === idx));
+          }
+        });
+      }, { rootMargin: '-12% 0px -75% 0px' });
+      headings.forEach(h => tocObserver.observe(h));
+    }
+
     function route() {
       const name = location.hash.slice(1) || 'home';
       const post = posts.find(p => p.id === name);
       const page = post ? 'article' : (name === 'articles' ? 'notes' : 'home');
+      document.body.classList.toggle('is-article', Boolean(post));
       document.querySelectorAll('.page-view').forEach(el => el.classList.toggle('active', el.id === 'page-' + page));
       posts.forEach(p => p.classList.toggle('active', p === post));
       window.scrollTo(0, 0);
-      if (post) post.querySelectorAll('.pdf-view').forEach(showPdf);   // 開いた記事の PDF だけ読み込む
+      if (post) {
+        post.querySelectorAll('.pdf-view').forEach(showPdf);   // 開いた記事の PDF だけ読み込む
+        if (katexReady) typesetContainer(post);                // 開いた記事の数式だけ組版する
+      }
+      buildToc(post);
+      updateTexStatus(post);
     }
     window.addEventListener('hashchange', route);
 
@@ -492,6 +755,7 @@
         ? recent.map(cardHtml).join('')
         : empty;
       setCount('ALL ARTICLES', posts.length);
+      updateFilterCounts();
       // 各記事の頭に見出し（日付・分野・タイトル・六角形の文字）を付ける
       posts.forEach(p => {
         const h = document.createElement('div');
@@ -502,7 +766,14 @@
         if (title) { title.classList.add('article-title'); h.firstChild.appendChild(title); }
         p.prepend(h);
         const body = p.querySelector('.post-body');
-        if (body) body.classList.add('article-body');   // 本文の見た目（段落・見出し・コード）を当てる
+        if (body) {
+          body.classList.add('article-body');   // 本文の見た目（段落・見出し・コード）を当てる
+          // 既存の .theorem-box のうち「定義」「Definition」で始まるものをマゼンタ系（.is-def）に自動分類
+          body.querySelectorAll('.theorem-box').forEach(box => {
+            const lbl = box.querySelector('.theorem-label');
+            if (lbl && /^\s*(定義|Definition)/i.test(lbl.textContent)) box.classList.add('is-def');
+          });
+        }
         // data-pdf="pdfs/b.pdf" と書いた記事は、本文の最後に PDF ビューアを付ける
         if (body && p.dataset.pdf) {
           const v = document.createElement('div');
@@ -517,17 +788,32 @@
     function setCount(label, n) {
       document.getElementById('notesCount').textContent = label + ' (' + String(n).padStart(2, '0') + ')';
     }
+    function updateFilterCounts() {
+      document.querySelectorAll('#filters .fchip').forEach(chip => {
+        const f = chip.dataset.field;
+        const n = f === 'all' ? posts.length : posts.filter(p => p.dataset.field === f).length;
+        const label = chip.dataset.label || chip.textContent.trim();
+        chip.dataset.label = label;
+        chip.innerHTML = label + '<span class="fchip-count">' + n + '</span>';
+        chip.classList.toggle('is-empty', f !== 'all' && n === 0);
+      });
+    }
     document.querySelectorAll('#filters .fchip').forEach(chip => {
       chip.addEventListener('click', () => {
         const f = chip.dataset.field;
-        document.querySelectorAll('#filters .fchip').forEach(c => c.classList.toggle('on', c === chip));
+        document.querySelectorAll('#filters .fchip').forEach(c => {
+          const on = c === chip;
+          c.classList.toggle('on', on);
+          c.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
         let n = 0;
         document.querySelectorAll('#allNotes .note-item').forEach(li => {
           const show = f === 'all' || li.dataset.field === f;
           li.hidden = !show;
           if (show) n++;
         });
-        setCount(f === 'all' ? 'ALL ARTICLES' : chip.textContent.toUpperCase(), n);
+        const label = chip.dataset.label || chip.textContent.trim();
+        setCount(f === 'all' ? 'ALL ARTICLES' : label.toUpperCase(), n);
       });
     });
 
@@ -708,8 +994,8 @@
     window.addEventListener('popstate', () => closeReader(true));
 
     // ---------- 教材リスト：アイコンを付け、PDF はタップでリーダーを開く ----------
-    const ICON_PDF = '<svg class="res-icon" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 3.5h11l5.5 5.5v17.5H8z" fill="#fff" stroke="#141518" stroke-width="1.4" stroke-linejoin="round"/><path d="M19 3.5V9h5.5" fill="none" stroke="#141518" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="14" width="18" height="8.5" rx="1.6" fill="#141518"/><text x="12" y="20.6" font-size="6.4" font-family="JetBrains Mono, monospace" font-weight="700" fill="#fff" text-anchor="middle">PDF</text></svg>';
-    const ICON_LINK = '<svg class="res-icon" viewBox="0 0 30 30" aria-hidden="true"><path d="M13 7H7v16h16v-6" fill="none" stroke="#141518" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5.5h7.5V13M24.5 5.5 14 16" fill="none" stroke="#141518" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const ICON_PDF = '<svg class="res-icon" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 3.5h11l5.5 5.5v17.5H8z" fill="#181624" stroke="#efeff6" stroke-width="1.35" stroke-linejoin="round"/><path d="M19 3.5V9h5.5" fill="none" stroke="#efeff6" stroke-width="1.35" stroke-linejoin="round"/><rect x="3" y="14" width="18" height="8.5" rx="1.6" fill="#f43f97"/><text x="12" y="20.6" font-size="6.4" font-family="Geist Mono, monospace" font-weight="700" fill="#0f0e14" text-anchor="middle">PDF</text></svg>';
+    const ICON_LINK = '<svg class="res-icon" viewBox="0 0 30 30" aria-hidden="true"><path d="M13 7H7v16h16v-6" fill="none" stroke="#efeff6" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5.5h7.5V13M24.5 5.5 14 16" fill="none" stroke="#d8f500" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const isPdf = href => /\.pdf($|[?#])/i.test(href || '');
     function setupMaterials() {
       document.querySelectorAll('.materials a.res').forEach(a => {
@@ -754,14 +1040,27 @@
       };
     });
 
-    // ---------- KaTeX：data-tex から描画。1式エラーでも他は止めない ----------
-    function typesetAll() {
+    // ---------- KaTeX：data-tex から遅延描画（開いた記事だけ組版して初回表示を高速化） ----------
+    let katexReady = false;
+    const texStats = new WeakMap();
+    function updateTexStatus(post) {
+      const status = document.getElementById('texStatus');
+      if (!katexReady) return;
+      const s = post ? texStats.get(post) : null;
+      status.textContent = (s && s.total) ? 'Typeset with KaTeX · ' + s.ok + '/' + s.total : 'Typeset with KaTeX';
+    }
+    function typesetContainer(root) {
       const status = document.getElementById('texStatus');
       if (typeof katex === 'undefined') { status.textContent = 'KaTeX failed to load'; return; }
+      if (!root) return;
       let ok = 0, total = 0;
+      const existing = texStats.get(root);
+      if (existing) { ok = existing.ok; total = existing.total; }
       function render(el, display) {
+        if (el.dataset.typesetDone) return;
         const tex = el.getAttribute('data-tex');
         if (!tex) return;
+        el.dataset.typesetDone = '1';
         total++;
         try {
           katex.render(tex, el, { displayMode: display, throwOnError: true });
@@ -773,9 +1072,24 @@
           console.error('[KaTeX]', e.message, '\n', tex);
         }
       }
-      document.querySelectorAll('.tex-inline').forEach(el => render(el, false));
-      document.querySelectorAll('.math-display').forEach(el => render(el, true));
-      status.textContent = 'Typeset with KaTeX · ' + ok + '/' + total;
+      root.querySelectorAll('.tex-inline').forEach(el => render(el, false));
+      root.querySelectorAll('.math-display').forEach(el => render(el, true));
+      texStats.set(root, { ok, total });
+      if (root.classList && root.classList.contains('post')) updateTexStatus(root);
+    }
+    function typesetInitial() {
+      if (typeof katex === 'undefined') {
+        document.getElementById('texStatus').textContent = 'KaTeX failed to load';
+        return;
+      }
+      katexReady = true;
+      typesetContainer(document.getElementById('recentList'));
+      typesetContainer(document.getElementById('allNotes'));
+      const activePost = document.querySelector('.post.active');
+      if (activePost) {
+        typesetContainer(activePost);
+        typesetContainer(document.getElementById('tocList'));
+      } else updateTexStatus(null);
     }
 
     // ============================================================
@@ -785,8 +1099,9 @@
     //   3) トップのワードマークだけ、周りに細かい六角形の「粉」を散らす
     //   乱数は座標から決まるので、毎回同じ形になる。動きは一切なし。
     // ============================================================
-    const INK = ['#141518', '#2f333d', '#525866', '#868c98', '#b9bec8'];
-    const ACCENT = '#1d4ed8';
+    // ダーク・バグ 3色アクセント連動パレット
+    const INK = ['#efeff6', '#cfcbe0', '#a69ec4', '#7a709e', '#4c446b'];
+    const ACCENTS = ['#d8f500', '#f43f97', '#a855f7'];
 
     function hash(a, b, c) {
       let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 1442695041)) | 0;
@@ -814,7 +1129,7 @@
     function buildMask(text, kind) {
       const c = document.createElement('canvas');
       const ctx = c.getContext('2d', { willReadFrequently: true });
-      const fontOf = px => '800 ' + px + 'px Inter, "Noto Sans JP", sans-serif';
+      const fontOf = px => '800 ' + px + 'px Geist, "Noto Sans JP", sans-serif';
       const measure = px => {
         ctx.font = fontOf(px);
         if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(px * 0.02) + 'px';
@@ -919,22 +1234,26 @@
       return out;
     }
 
-    // トップのワードマーク：文字＋周りの粉
+    // トップのワードマーク：文字＋周りの粉（3色アクセント連動）
     function renderHero() {
       const svg = document.getElementById('hero');
       const M = buildMask('Gnomon', 'hero');
       const { hexes, occ } = packHex(M, 20, 0.9);
 
-      // いちばん大きい段の中から1つだけ、コバルトの六角形を混ぜる
-      let pick = null, best = -1;
-      hexes.forEach(h => { if (h.level === 0) { const v = hash(Math.round(h.x), Math.round(h.y), 99); if (v > best) { best = v; pick = h; } } });
-      if (pick) pick.fill = ACCENT;
+      // 大きい段の一部を 3色アクセント（ライム・マゼンタ・紫）に
+      hexes.forEach(h => {
+        const v = hash(Math.round(h.x), Math.round(h.y), 99);
+        if (h.level === 0 && v > 0.68) {
+          h.fill = ACCENTS[Math.floor(hash(Math.round(h.x), Math.round(h.y), 41) * ACCENTS.length)];
+        } else if (h.level === 1 && v > 0.88) {
+          h.fill = ACCENTS[Math.floor(hash(Math.round(h.x), Math.round(h.y), 73) * ACCENTS.length)];
+        }
+      });
 
       const out = hexes.map(h => '<polygon points="' + hexPoints(h.x, h.y, h.R * 0.9) + '" fill="' + h.fill + '"/>');
 
       // 粉：文字から離れるほど、まばらに・小さく・薄く
       const dist = edt(M.inside, M.W, M.H);
-      let dust = 0;
       [5, 3, 1.8].forEach((R, li) => {
         const occCover = makeCover(occ, M.W, M.H);
         const dx = Math.sqrt(3) * R * 1.15, dy = 1.5 * R * 1.15;
@@ -947,42 +1266,50 @@
             const p = 0.32 * Math.exp(-d / lam) * (0.5 + 0.9 * x / M.W) * edge;
             if (hash(Math.round(x * 10), Math.round(y * 10), 7 + li) > p) continue;
             if (occCover(x - R, y - R, 2 * R) > 0.01) continue;
-            const op = r2(0.14 + 0.5 * Math.exp(-d / 25));
-            out.push('<polygon points="' + hexPoints(x, y, R * 0.85) + '" fill="#141518" fill-opacity="' + op + '"/>');
+            const op = r2(0.14 + 0.45 * Math.exp(-d / 25));
+            const dustFill = hash(Math.round(x * 3), Math.round(y * 3), 53) > 0.86
+              ? ACCENTS[Math.floor(hash(Math.round(x), Math.round(y), 61) * ACCENTS.length)]
+              : '#cfcbe0';
+            out.push('<polygon points="' + hexPoints(x, y, R * 0.85) + '" fill="' + dustFill + '" fill-opacity="' + op + '"/>');
             markOcc(occ, M.W, M.H, x, y, R);
-            dust++;
           }
         }
       });
 
       svg.setAttribute('viewBox', '0 0 ' + M.W + ' ' + M.H);
       svg.innerHTML = out.join('');
-      document.getElementById('heroCount').textContent = (hexes.length + dust).toLocaleString() + ' hexagons';
     }
 
-    // ロゴ・サムネイル・記事見出し・節番号用：文字（数字）だけを六角形で組む
+    // ロゴ・サムネイル・記事見出し・節番号用：文字（数字）だけを六角形で組む（同一条件はキャッシュ再利用）
+    const markCache = new Map();
     function renderMark(svg) {
-      const M = buildMask(svg.dataset.text, 'mark');
+      const text = svg.dataset.text || '';
       const detail = Number(svg.dataset.detail || 2);
       const top = Number(svg.dataset.top || 10);
-      const { hexes } = packHex(M, top, detail * 0.9);
-      const out = [];
-      hexes.forEach(h => out.push('<polygon points="' + hexPoints(h.x, h.y, h.R * 0.9) + '" fill="' + h.fill + '"/>'));
+      const key = text + '|' + top + '|' + detail;
+      let markup = markCache.get(key);
+      if (markup === undefined) {
+        const M = buildMask(text, 'mark');
+        const { hexes } = packHex(M, top, detail * 0.9);
+        markup = hexes.map(h => '<polygon points="' + hexPoints(h.x, h.y, h.R * 0.9) + '" fill="' + h.fill + '"/>').join('');
+        markCache.set(key, markup);
+      }
       svg.setAttribute('viewBox', '0 0 128 128');
-      svg.innerHTML = out.join('');
+      svg.innerHTML = markup;
     }
 
-    // 罫線：黄金比で縮んでいく六角形の列 → 細い線
+    // 罫線：黄金比で縮んでいく六角形の列（3色アクセント連動）→ 紫の細い線
     function renderRule(svg) {
       const W = 740, y = 7, out = [];
       let x = 6, R = 6;
       for (let i = 0; i < 7; i++) {
-        out.push('<polygon points="' + hexPoints(x, y, R) + '" fill="#141518"/>');
+        const fill = i < ACCENTS.length ? ACCENTS[i] : '#efeff6';
+        out.push('<polygon points="' + hexPoints(x, y, R) + '" fill="' + fill + '"/>');
         const next = R / 1.618;
         x += R * 0.866 + next * 0.866 + 3;
         R = next;
       }
-      out.push('<line x1="' + r2(x + 2) + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="#141518" stroke-width="1"/>');
+      out.push('<line x1="' + r2(x + 2) + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="#a855f7" stroke-opacity="0.7" stroke-width="1"/>');
       svg.setAttribute('viewBox', '0 0 ' + W + ' 14');
       svg.setAttribute('preserveAspectRatio', 'xMinYMid meet');
       svg.innerHTML = out.join('');
@@ -1000,9 +1327,9 @@
     // ============================================================
     const pageReady = new Promise(ok => document.readyState === 'loading'
       ? document.addEventListener('DOMContentLoaded', ok) : ok());   // KaTeX（defer）の読み込み待ち
-    const fontReady = (document.fonts ? document.fonts.load('800 100px Inter') : Promise.resolve()).catch(() => {});
+    const fontReady = (document.fonts ? document.fonts.load('800 100px Geist') : Promise.resolve()).catch(() => {});
     const postsReady = loadPosts().then(() => { setupPosts(); setupMaterials(); route(); });
-    Promise.all([postsReady, pageReady]).then(typesetAll);
+    Promise.all([postsReady, pageReady]).then(typesetInitial);
     Promise.all([postsReady, fontReady]).then(renderAll);
   </script>
 </body>
