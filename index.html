@@ -28,6 +28,7 @@
       /* 多色アクセント（蛍光ライム・紫・マゼンタ） */
       --accent-lime: #d8f500;
       --accent-purple: #a855f7;
+      --accent-purple-deep: #5b21b6;
       --accent-magenta: #f43f97;
       --accent-cobalt: var(--accent-lime);
       --accent-lime-bg: rgba(216, 245, 0, 0.14);
@@ -47,7 +48,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
 
     body {
       background: var(--bg-paper);
@@ -57,13 +58,27 @@
       line-height: 1.88;
       letter-spacing: 0.015em;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: clip;
+      container-type: inline-size;
     }
 
     .site-wrapper {
       max-width: var(--content-width);
       margin: 0 auto;
-      padding: 24px 24px 72px;
+      padding: 96px 24px 72px;
+    }
+    body.is-home .site-wrapper {
+      padding-top: 0;
+    }
+
+    /* オーロラの階調を滑らかに保つ微細なノイズ */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      pointer-events: none;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     /* ---------- 読了プログレスバー（記事ページのみ表示） ---------- */
@@ -90,42 +105,209 @@
       }
     }
 
-    /* ---------- ヘッダー ---------- */
-    header.site-header {
+    /* ---------- ヘッダー（フローティング・トップナビ） ---------- */
+    header.site-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      padding: 16px 0;
+      border-bottom: 1px solid transparent;
+      transition: background 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    header.site-nav.scrolled,
+    body:not(.is-home) header.site-nav {
+      background: rgba(15, 14, 20, 0.76);
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border-bottom-color: var(--border-hairline);
+    }
+    .nav-inner {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px;
       display: flex;
-      justify-content: center;
       align-items: center;
-      padding-bottom: 14px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border-hairline);
+      justify-content: space-between;
+      gap: 24px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; background: none; border: none; color: inherit; font: inherit; }
-    .brand svg { width: 32px; height: 32px; display: block; }
-    .brand-name { font-size: 16px; font-weight: 600; letter-spacing: 0.02em; }
-    .brand-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-left: 2px; }
-
-    nav.site-nav { display: flex; gap: 26px; }
-    nav.site-nav button {
-      position: relative;
-      background: none; border: none; cursor: pointer;
-      font-family: var(--font-sans); font-size: 14px; color: var(--text-secondary);
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand svg.hexmark { width: 26px; height: 26px; display: block; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      min-width: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .nav-links button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: inherit;
       padding: 2px 0;
+      white-space: nowrap;
+      transition: color 0.2s ease;
     }
-    nav.site-nav button:hover { color: var(--ink); }
-    nav.site-nav button.active { color: var(--ink); font-weight: 500; }
-    nav.site-nav button.active::after {
-      content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
-      width: 7px; height: 8px; background: var(--ink); clip-path: var(--hex);
+    .nav-links button:hover { color: var(--ink); }
+    .nav-links button.active { color: var(--accent-lime); font-weight: 500; }
+    .btn-pill-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: var(--accent-lime);
+      color: #0f0e14;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(216, 245, 0, 0.24);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .btn-pill-accent:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 30px rgba(216, 245, 0, 0.36);
     }
 
     .page-view { display: none; }
     .page-view.active { display: block; }
 
-    /* ---------- トップ：ワードマーク ---------- */
-    .hero-fig { margin: 10px -48px 0; }
-    .hero-fig svg { display: block; width: 100%; height: auto; }
-    @media (max-width: 640px) {
-      .hero-fig { margin: 6px -24px 0; }
+    /* ---------- トップ：フルブリード・オーロラ入口 ---------- */
+    .hero {
+      position: relative;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      width: 100cqw;
+      margin-left: calc(50% - 50cqw);
+      padding: 156px 0 96px;
+      margin-bottom: 44px;
+      text-align: center;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero-inner {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+    .hero-aurora {
+      position: absolute;
+      inset: -120px -10% 0 -10%;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+    }
+    .hero-aurora .blob-1 {
+      width: 56vw; height: 420px; top: -120px; left: -6%;
+      background: radial-gradient(circle at 40% 40%, var(--accent-lime), transparent 72%);
+      opacity: 0.38;
+      animation: driftA 18s ease-in-out infinite alternate;
+    }
+    .hero-aurora .blob-2 {
+      width: 56vw; height: 440px; top: -85px; left: 24%;
+      background: radial-gradient(circle at 50% 45%, var(--accent-magenta), transparent 70%);
+      opacity: 0.48;
+      animation: driftB 22s ease-in-out infinite alternate;
+    }
+    .hero-aurora .blob-3 {
+      width: 52vw; height: 460px; top: -55px; right: -8%;
+      background: radial-gradient(circle at 55% 40%, var(--accent-purple), transparent 70%);
+      opacity: 0.56;
+      animation: driftA 20s ease-in-out infinite alternate-reverse;
+    }
+    .hero-aurora .blob-4 {
+      width: 62vw; height: 340px; top: 40px; left: 18%;
+      background: radial-gradient(circle at 50% 50%, var(--accent-purple-deep), transparent 72%);
+      opacity: 0.48;
+    }
+    .hero-aurora::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(64% 72% at 50% 62%, rgba(15, 14, 20, 0.88) 0%, rgba(15, 14, 20, 0.48) 56%, transparent 100%),
+        linear-gradient(180deg, rgba(15, 14, 20, 0.08) 0%, rgba(15, 14, 20, 0.44) 60%, var(--bg-paper) 98%);
+    }
+    @keyframes driftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(3%, 4%, 0) scale(1.06); }
+    }
+    @keyframes driftB {
+      0% { transform: translate3d(0, 0, 0) scale(1.04); }
+      100% { transform: translate3d(-4%, 2%, 0) scale(0.96); }
+    }
+    .hero-fractal-wrap {
+      max-width: 720px;
+      margin: 0 auto 32px;
+      filter: drop-shadow(0 12px 34px rgba(0, 0, 0, 0.45));
+    }
+    .hero-fractal-wrap svg { display: block; width: 100%; height: auto; }
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 10px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      color: var(--ink);
+      background: linear-gradient(180deg, rgba(24, 22, 36, 0.82) 0%, rgba(15, 14, 20, 0.58) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 rgba(239, 239, 246, 0.16), 0 8px 28px rgba(0, 0, 0, 0.42);
+      transition: all 0.25s ease;
+    }
+    .btn-glass:hover {
+      color: var(--accent-lime);
+      border-color: rgba(216, 245, 0, 0.52);
+      background: linear-gradient(180deg, rgba(216, 245, 0, 0.12) 0%, rgba(24, 22, 36, 0.78) 100%);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 680px) {
+      .site-wrapper { padding: 84px 20px 64px; }
+      body.is-home .site-wrapper { padding-top: 0; }
+      header.site-nav { padding: 12px 0; }
+      .nav-inner { padding: 0 20px; gap: 12px; }
+      .nav-links { display: none; }
+      .btn-pill-accent { padding: 7px 14px; font-size: 12px; }
+      .hero { padding: 104px 0 52px; margin-bottom: 24px; }
+      .hero-inner { padding: 0 20px; }
+      .hero-fractal-wrap { margin-bottom: 24px; }
+      .btn-glass { padding: 9px 20px; font-size: 12.5px; }
     }
 
     /* 黄金比で縮んでいく六角形の罫線（ノーモン＝相似に育つ図形） */
@@ -249,8 +431,8 @@
       }
       .article-sidebar {
         position: sticky;
-        top: 32px;
-        max-height: calc(100vh - 64px);
+        top: 84px;
+        max-height: calc(100vh - 104px);
         overflow-y: auto;
         padding-top: 6px;
         font-size: 12px;
@@ -335,7 +517,7 @@
     .article-body h2 {
       display: flex; align-items: center; gap: 12px;
       font-size: 18px; font-weight: 700; margin: 44px 0 16px;
-      scroll-margin-top: 28px;
+      scroll-margin-top: 88px;
       font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
     }
     .num-box {
@@ -683,7 +865,7 @@
 
     /* ---------- 全画面の PDF リーダー ---------- */
     body.reading { overflow: hidden; }
-    .reader { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: #09080d; }
+    .reader { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; background: #09080d; }
     .reader[hidden] { display: none; }
     .reader-bar {
       flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px;
@@ -725,24 +907,46 @@
     .empty-note { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; padding: 24px 0; }
   </style>
 </head>
-<body>
+<body class="is-home">
+  <div class="noise-overlay" aria-hidden="true"></div>
   <div class="read-progress" aria-hidden="true"><div class="read-progress-bar" id="readProgressBar"></div></div>
-  <div class="site-wrapper">
-    <header class="site-header">
+
+  <!-- フローティング・トップナビ -->
+  <header class="site-nav" id="siteNav">
+    <div class="nav-inner">
       <button class="brand" onclick="go('home')" aria-label="Gnomon ホーム">
         <svg class="hexmark" data-text="G" data-detail="2"></svg>
-        <span class="brand-name">Gnomon</span>
+        <span>Gnomon</span>
       </button>
-    </header>
 
+      <nav class="nav-links" aria-label="Primary">
+        <button class="active" data-nav="home" onclick="go('home')">Home</button>
+        <button data-nav="notes" onclick="go('articles')">Articles</button>
+        <button data-nav="guide" onclick="go('guide')">Guide</button>
+      </nav>
+
+      <button class="btn-pill-accent" onclick="go('articles')">Read Notes</button>
+    </div>
+  </header>
+
+  <div class="site-wrapper">
     <!-- ===================== 1. トップ ===================== -->
     <main id="page-home" class="page-view active">
-      <figure class="hero-fig">
-        <svg id="hero" role="img" aria-label="Gnomon"></svg>
-      </figure>
-      <svg class="hex-rule" aria-hidden="true"></svg>
+      <section class="hero">
+        <div class="hero-aurora" aria-hidden="true">
+          <div class="aurora-blob blob-1"></div>
+          <div class="aurora-blob blob-2"></div>
+          <div class="aurora-blob blob-3"></div>
+          <div class="aurora-blob blob-4"></div>
+        </div>
 
-      <!-- 自己紹介（kicker・見出し・本文）は一旦空白。あとでここに入れる -->
+        <div class="hero-inner">
+          <figure class="hero-fractal-wrap">
+            <svg id="hero" role="img" aria-label="Gnomon"></svg>
+          </figure>
+          <button class="btn-glass" onclick="goLatest()">最新の記事を読む &rarr;</button>
+        </div>
+      </section>
 
       <section>
         <div class="section-header">
@@ -831,6 +1035,14 @@
       else location.hash = name;
     }
 
+    function goLatest() {
+      if (posts.length) {
+        const latest = [...posts].sort((a, b) => (b.dataset.date || '').localeCompare(a.dataset.date || ''))[0];
+        if (latest && latest.id) { go(latest.id); return; }
+      }
+      go('articles');
+    }
+
     let tocObserver = null;
     function buildToc(post) {
       const nav = document.getElementById('articleToc');
@@ -877,7 +1089,12 @@
       const name = location.hash.slice(1) || 'home';
       const post = posts.find(p => p.id === name);
       const page = post ? 'article' : (name === 'articles' ? 'notes' : 'home');
+      document.body.classList.toggle('is-home', page === 'home');
       document.body.classList.toggle('is-article', Boolean(post));
+      const activeNav = post ? (post.id === 'guide' ? 'guide' : 'notes') : page;
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === activeNav);
+      });
       document.querySelectorAll('.page-view').forEach(el => el.classList.toggle('active', el.id === 'page-' + page));
       posts.forEach(p => p.classList.toggle('active', p === post));
       window.scrollTo(0, 0);
@@ -912,8 +1129,13 @@
         updateReadProgress();
       });
     }
-    window.addEventListener('scroll', () => { scheduleReadProgress(); hideEqPreview(); }, { passive: true });
+    const siteNavEl = document.getElementById('siteNav');
+    function updateNavScroll() {
+      if (siteNavEl) siteNavEl.classList.toggle('scrolled', window.scrollY > 24);
+    }
+    window.addEventListener('scroll', () => { updateNavScroll(); scheduleReadProgress(); hideEqPreview(); }, { passive: true });
     window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); }, { passive: true });
+    updateNavScroll();
 
     // ---------- 記事を articles/ から読み込む ----------
     //   articles/list.txt に書いたファイル名の順に、articles/（名前）.html を読み込んで #posts に入れる。
