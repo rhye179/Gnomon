@@ -84,6 +84,9 @@
     body.is-home .site-wrapper {
       padding-top: 0;
     }
+    body.is-notes .site-wrapper {
+      padding-top: 112px;
+    }
     body.is-article .site-wrapper {
       padding-top: 76px;
     }
@@ -139,10 +142,14 @@
       -webkit-backdrop-filter: blur(18px) saturate(145%);
       border-bottom-color: var(--border-hairline);
     }
-    header.site-nav.cat-open {
+    header.site-nav.cat-open,
+    body.is-notes header.site-nav,
+    html[data-init-route="notes"] header.site-nav {
       background: rgba(15, 14, 20, 0.88);
     }
-    html[data-init-route] header.site-nav { transition: none; }
+    html[data-init-route] header.site-nav,
+    html[data-init-route] .nav-cat-drawer,
+    html[data-init-route] .nav-cat-inner { transition: none; }
     .nav-inner {
       width: 100%;
       max-width: 1100px;
@@ -153,7 +160,7 @@
       justify-content: space-between;
       gap: 24px;
     }
-    /* 記事閲覧時のカテゴリー開閉ドロワー */
+    /* 記事一覧・記事閲覧時の共通カテゴリーバー */
     .nav-cat-drawer {
       display: grid;
       grid-template-rows: 0fr;
@@ -166,7 +173,9 @@
         border-top-color 0.24s ease,
         visibility 0s linear 0.34s;
     }
-    header.site-nav.cat-open .nav-cat-drawer {
+    header.site-nav.cat-open .nav-cat-drawer,
+    body.is-notes header.site-nav .nav-cat-drawer,
+    html[data-init-route="notes"] header.site-nav .nav-cat-drawer {
       grid-template-rows: 1fr;
       opacity: 1;
       visibility: visible;
@@ -182,6 +191,7 @@
       min-height: 0;
     }
     .nav-cat-inner {
+      position: relative;
       width: 100%;
       max-width: 1100px;
       margin: 0 auto;
@@ -195,7 +205,9 @@
       transform: translateY(-6px);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    header.site-nav.cat-open .nav-cat-inner {
+    header.site-nav.cat-open .nav-cat-inner,
+    body.is-notes header.site-nav .nav-cat-inner,
+    html[data-init-route="notes"] header.site-nav .nav-cat-inner {
       transform: translateY(0);
     }
     .nav-cat-inner::-webkit-scrollbar { display: none; }
@@ -222,20 +234,31 @@
       opacity: 1;
       text-shadow: 0 0 12px rgba(216, 245, 0, 0.32), 0.015em 0 0 currentColor;
     }
-    .nav-cat-btn.on::after {
-      content: "";
+    .nav-cat-indicator {
       position: absolute;
       left: 0;
-      right: 0;
       bottom: 0;
       height: 2px;
+      width: 0;
       background: var(--accent-lime);
       box-shadow: 0 0 10px rgba(216, 245, 0, 0.65);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+      transition:
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+      will-change: transform, width;
     }
+    .nav-cat-indicator.ready { opacity: 1; }
+    .nav-cat-indicator.no-anim { transition: none; }
     @media (prefers-reduced-motion: reduce) {
       .nav-cat-drawer,
       header.site-nav.cat-open .nav-cat-drawer,
-      .nav-cat-inner {
+      body.is-notes header.site-nav .nav-cat-drawer,
+      .nav-cat-inner,
+      .nav-cat-indicator {
         transition: none;
         transform: none;
       }
@@ -288,6 +311,123 @@
     .page-view.active { display: block; }
     html[data-init-route] #page-home { display: none; }
     html[data-init-route] .site-wrapper { visibility: hidden; }
+
+    /* ---------- ページ遷移アニメーション ---------- */
+    .page-view.is-leaving {
+      pointer-events: none;
+      animation: pageLeaveForward 0.14s cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    .page-view.is-leaving[data-dir="backward"] {
+      animation-name: pageLeaveBackward;
+    }
+    .page-view.is-leaving[data-dir="lateral-next"] {
+      animation-name: pageLeaveLeft;
+    }
+    .page-view.is-leaving[data-dir="lateral-prev"] {
+      animation-name: pageLeaveRight;
+    }
+    .page-view.is-entering {
+      animation: pageEnterForward 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .page-view.is-entering[data-dir="backward"] {
+      animation-name: pageEnterBackward;
+    }
+    .page-view.is-entering[data-dir="lateral-next"] {
+      animation-name: pageEnterFromRight;
+    }
+    .page-view.is-entering[data-dir="lateral-prev"] {
+      animation-name: pageEnterFromLeft;
+    }
+    .page-view.is-entering .note-item:not([hidden]) {
+      animation: cardRiseIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) backwards;
+    }
+    .page-view.is-entering .article-header {
+      animation: articleRiseIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards;
+    }
+    .page-view.is-entering .article-sidebar {
+      animation: articleRiseIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) 50ms backwards;
+    }
+    .page-view.is-entering .article-body {
+      animation: articleRiseIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 70ms backwards;
+    }
+    .note-list.tab-slide-right .note-item:not([hidden]),
+    .note-list.tab-slide-right .filter-empty:not([hidden]) {
+      animation: tabSlideFromRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) backwards;
+    }
+    .note-list.tab-slide-left .note-item:not([hidden]),
+    .note-list.tab-slide-left .filter-empty:not([hidden]) {
+      animation: tabSlideFromLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) backwards;
+    }
+    footer.site-footer {
+      transition: opacity 0.22s ease;
+    }
+    body.is-transitioning footer.site-footer {
+      opacity: 0;
+      transition-duration: 0.12s;
+    }
+    @keyframes pageLeaveForward {
+      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      to   { opacity: 0; transform: translate3d(0, -10px, 0) scale(0.992); }
+    }
+    @keyframes pageLeaveBackward {
+      from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      to   { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.992); }
+    }
+    @keyframes pageLeaveLeft {
+      from { opacity: 1; transform: translate3d(0, 0, 0); }
+      to   { opacity: 0; transform: translate3d(-14px, 0, 0); }
+    }
+    @keyframes pageLeaveRight {
+      from { opacity: 1; transform: translate3d(0, 0, 0); }
+      to   { opacity: 0; transform: translate3d(14px, 0, 0); }
+    }
+    @keyframes pageEnterForward {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes pageEnterBackward {
+      from { opacity: 0; transform: translate3d(0, -14px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes pageEnterFromRight {
+      from { opacity: 0; transform: translate3d(18px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes pageEnterFromLeft {
+      from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes cardRiseIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes articleRiseIn {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes tabSlideFromRight {
+      from { opacity: 0; transform: translate3d(18px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes tabSlideFromLeft {
+      from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .page-view.is-leaving,
+      .page-view.is-entering,
+      .page-view.is-entering .note-item:not([hidden]),
+      .page-view.is-entering .article-header,
+      .page-view.is-entering .article-sidebar,
+      .page-view.is-entering .article-body,
+      .note-list.tab-slide-right .note-item:not([hidden]),
+      .note-list.tab-slide-left .note-item:not([hidden]),
+      .note-list.tab-slide-right .filter-empty:not([hidden]),
+      .note-list.tab-slide-left .filter-empty:not([hidden]) {
+        animation: none !important;
+      }
+      footer.site-footer { transition: none; }
+    }
 
     /* ---------- トップ：フルブリード・オーロラ入口 ---------- */
     .hero {
@@ -393,6 +533,7 @@
     @media (max-width: 680px) {
       .site-wrapper { padding: 84px 20px calc(64px + env(safe-area-inset-bottom, 0px)); }
       body.is-home .site-wrapper { padding-top: 0; }
+      body.is-notes .site-wrapper { padding-top: 98px; }
       body.is-article .site-wrapper { padding-top: 68px; }
       .nav-inner { padding: 12px 20px; gap: 12px; }
       .nav-cat-inner { padding: 0 20px; gap: 18px; }
@@ -468,32 +609,6 @@
       text-wrap: pretty; font-kerning: normal;
     }
 
-    /* 分野フィルタ（ゼロレイアウトシフト・タブ） */
-    .filters {
-      display: flex; flex-wrap: nowrap; gap: 0;
-      margin: -8px 0 8px; border-bottom: 1px solid var(--border-hairline);
-      overflow-x: auto; scrollbar-width: none;
-    }
-    .filters::-webkit-scrollbar { display: none; }
-    .fchip {
-      position: relative; display: inline-flex; align-items: baseline; gap: 5px;
-      flex-shrink: 0; white-space: nowrap;
-      font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; letter-spacing: 0.005em;
-      color: var(--text-muted); background: none; border: none;
-      padding: 11px 10px 10px; cursor: pointer; transition: color 0.15s ease;
-    }
-    .fchip:first-child { padding-left: 0; }
-    .fchip:hover { color: var(--ink); }
-    .fchip.is-empty { opacity: 0.45; }
-    .fchip.is-empty:hover { opacity: 0.8; }
-    .fchip.on {
-      color: var(--ink); font-weight: 500; opacity: 1;
-      text-shadow: 0.015em 0 0 currentColor;
-    }
-    .fchip.on::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
-      height: 2px; background: var(--accent-lime);
-    }
     button:focus-visible, a:focus-visible {
       outline: 2px solid var(--accent-lime); outline-offset: 2px; border-radius: var(--radius);
     }
@@ -1187,7 +1302,14 @@
     </div>
     <div class="nav-cat-drawer" id="navCatDrawer" aria-hidden="true">
       <div class="nav-cat-clip">
-        <nav class="nav-cat-inner" id="navCatList" aria-label="記事カテゴリー一覧"></nav>
+        <nav class="nav-cat-inner" id="navCatList" role="tablist" aria-label="記事カテゴリー一覧">
+          <button type="button" class="nav-cat-btn on" data-field="guide" role="tab" aria-selected="true">ガイド</button>
+          <button type="button" class="nav-cat-btn" data-field="stat" role="tab" aria-selected="false">統計力学</button>
+          <button type="button" class="nav-cat-btn" data-field="quant" role="tab" aria-selected="false">量子力学</button>
+          <button type="button" class="nav-cat-btn" data-field="mech" role="tab" aria-selected="false">解析力学</button>
+          <button type="button" class="nav-cat-btn" data-field="math" role="tab" aria-selected="false">数学</button>
+          <span class="nav-cat-indicator" id="navCatIndicator" aria-hidden="true"></span>
+        </nav>
       </div>
     </div>
   </header>
@@ -1222,16 +1344,6 @@
 
     <!-- ===================== 2. 記事一覧 ===================== -->
     <section id="page-notes" class="page-view">
-      <div class="section-header">
-        <span class="section-title" id="notesCount">ガイド</span>
-      </div>
-      <div class="filters" id="filters" role="tablist" aria-label="分野フィルタ">
-        <button class="fchip on" data-field="guide" role="tab" aria-selected="true">ガイド</button>
-        <button class="fchip" data-field="stat" role="tab" aria-selected="false">統計力学</button>
-        <button class="fchip" data-field="quant" role="tab" aria-selected="false">量子力学</button>
-        <button class="fchip" data-field="mech" role="tab" aria-selected="false">解析力学</button>
-        <button class="fchip" data-field="math" role="tab" aria-selected="false">数学</button>
-      </div>
       <ul class="note-list" id="allNotes"></ul>
     </section>
 
@@ -1347,21 +1459,46 @@
       headings.forEach(h => tocObserver.observe(h));
     }
 
-    function route() {
-      delete document.documentElement.dataset.initRoute;
-      delete document.documentElement.dataset.initNav;
-      const name = location.hash.slice(1) || 'home';
-      const post = posts.find(p => p.id === name);
-      const page = post ? 'article' : (name === 'articles' ? 'notes' : 'home');
+    let currentRouteState = null;
+    let routeExitTimer = 0;
+    let routeEnterTimer = 0;
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function getTransitionDirection(prev, next) {
+      if (!prev) return 'forward';
+      const depth = { home: 0, notes: 1, article: 2 };
+      // 記事一覧 ⇔ ガイド / 記事 ⇔ 記事は横スライドで自然に切り替え
+      if (prev.page === 'notes' && next.postId === 'guide') return 'lateral-next';
+      if (prev.postId === 'guide' && next.page === 'notes') return 'lateral-prev';
+      if (prev.page === 'article' && next.page === 'article') return 'lateral-next';
+      const dPrev = depth[prev.page] ?? 0;
+      const dNext = depth[next.page] ?? 0;
+      return dNext >= dPrev ? 'forward' : 'backward';
+    }
+
+    function applyStaggerDelays(container) {
+      if (!container) return;
+      const items = Array.from(container.querySelectorAll('.note-item:not([hidden])'));
+      items.forEach((el, i) => {
+        el.style.setProperty('--stagger', Math.min(i, 8) * 38 + 'ms');
+      });
+    }
+
+    function commitRoute(page, post, { animate = false, dir = 'forward' } = {}) {
       document.body.classList.toggle('is-home', page === 'home');
+      document.body.classList.toggle('is-notes', page === 'notes');
       document.body.classList.toggle('is-article', Boolean(post));
       const activeNav = post ? (post.id === 'guide' ? 'guide' : 'notes') : page;
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.nav === activeNav);
       });
-      document.querySelectorAll('.page-view').forEach(el => el.classList.toggle('active', el.id === 'page-' + page));
+      document.querySelectorAll('.page-view').forEach(el => {
+        el.classList.remove('is-leaving', 'is-entering');
+        delete el.dataset.dir;
+        el.classList.toggle('active', el.id === 'page-' + page);
+      });
       posts.forEach(p => p.classList.toggle('active', p === post));
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (post) {
         setupCodeCopy(post);                                   // コードブロックにコピーボタンを設置
         post.querySelectorAll('.pdf-view').forEach(showPdf);   // 開いた記事の PDF だけ読み込む
@@ -1371,11 +1508,82 @@
         }
       }
       buildToc(post);
-      syncNavCategoryActive(post);
-      setCatDrawerOpen(false);
+      if (page === 'notes') {
+        setCatDrawerOpen(false);
+        const drawer = document.getElementById('navCatDrawer');
+        if (drawer) drawer.setAttribute('aria-hidden', 'false');
+        syncNavCategoryActive(null);
+      } else {
+        setCatDrawerOpen(false);
+        syncNavCategoryActive(post);
+      }
       updateTexStatus(post);
       hideEqPreview();
       updateReadProgress();
+      updateNavScroll();
+
+      const nextView = document.getElementById('page-' + page);
+      if (animate && nextView && !reducedMotionQuery.matches) {
+        if (page === 'notes') applyStaggerDelays(document.getElementById('allNotes'));
+        else if (page === 'home') applyStaggerDelays(document.getElementById('recentList'));
+        nextView.dataset.dir = dir;
+        void nextView.offsetWidth;
+        nextView.classList.add('is-entering');
+        clearTimeout(routeEnterTimer);
+        routeEnterTimer = setTimeout(() => {
+          nextView.classList.remove('is-entering');
+          delete nextView.dataset.dir;
+        }, 460);
+      }
+      document.body.classList.remove('is-transitioning');
+      currentRouteState = { page, postId: post ? post.id : '' };
+    }
+
+    function route() {
+      delete document.documentElement.dataset.initRoute;
+      delete document.documentElement.dataset.initNav;
+      const name = location.hash.slice(1) || 'home';
+      const post = posts.find(p => p.id === name);
+      const page = post ? 'article' : (name === 'articles' ? 'notes' : 'home');
+      const nextState = { page, postId: post ? post.id : '' };
+
+      // 初回ロードやアニメーション無効時、または同一ページの場合は即時反映
+      if (!currentRouteState || reducedMotionQuery.matches ||
+          (currentRouteState.page === nextState.page && currentRouteState.postId === nextState.postId)) {
+        clearTimeout(routeExitTimer);
+        commitRoute(page, post, { animate: false });
+        return;
+      }
+
+      const dir = getTransitionDirection(currentRouteState, nextState);
+      const activeNav = post ? (post.id === 'guide' ? 'guide' : 'notes') : page;
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === activeNav);
+      });
+
+      // 記事一覧へ移るときはカテゴリーバーを先に開いた状態にし、遷移中もレイアウトを動かさない
+      if (page === 'notes' && siteNavEl) {
+        siteNavEl.classList.add('cat-open');
+        const drawer = document.getElementById('navCatDrawer');
+        if (drawer) drawer.setAttribute('aria-hidden', 'false');
+        syncNavCategoryActive(null);
+      }
+
+      const prevView = document.querySelector('.page-view.active');
+      clearTimeout(routeExitTimer);
+      clearTimeout(routeEnterTimer);
+      if (prevView) {
+        prevView.classList.remove('is-entering');
+        prevView.dataset.dir = dir;
+        void prevView.offsetWidth;
+        prevView.classList.add('is-leaving');
+      }
+      document.body.classList.add('is-transitioning');
+      hideEqPreview();
+
+      routeExitTimer = setTimeout(() => {
+        commitRoute(page, post, { animate: true, dir });
+      }, 135);
     }
     window.addEventListener('hashchange', route);
 
@@ -1413,7 +1621,7 @@
         if (activePost) fitMathContainer(activePost);
       });
     }
-    window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); scheduleFitActiveMath(); }, { passive: true });
+    window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); scheduleFitActiveMath(); updateCatIndicator({ instant: true }); }, { passive: true });
     updateNavScroll();
 
     // ---------- 記事を articles/ から読み込む ----------
@@ -1478,10 +1686,10 @@
       document.getElementById('recentList').innerHTML = recent.length
         ? recent.map(cardHtml).join('')
         : empty;
-      buildNavCategories();
+      setupNavCategories();
       updateFilterState();
-      const firstField = document.querySelector('#filters .fchip')?.dataset.field;
-      if (firstField) selectField(firstField);
+      const firstField = document.querySelector('#navCatList .nav-cat-btn')?.dataset.field;
+      if (firstField) selectField(firstField, { animate: false });
       // 各記事の頭に見出し（日付・分野・タイトル・六角形の文字）を付ける
       posts.forEach(p => {
         const h = document.createElement('div');
@@ -1512,20 +1720,46 @@
       });
     }
 
-    // ---------- 分野フィルタ & 記事閲覧時のカテゴリードロワー ----------
-    function setNotesTitle(label) {
-      document.getElementById('notesCount').textContent = label;
+    // ---------- 共通カテゴリーバー（記事一覧・記事閲覧ドロワー兼用） ----------
+    let currentField = 'guide';
+    let tabSlideTimer = 0;
+
+    function updateCatIndicator({ instant = false } = {}) {
+      const ind = document.getElementById('navCatIndicator');
+      const activeBtn = document.querySelector('#navCatList .nav-cat-btn.on');
+      if (!ind) return;
+      if (!activeBtn) {
+        ind.classList.remove('ready');
+        return;
+      }
+      if (instant) ind.classList.add('no-anim');
+      ind.style.width = activeBtn.offsetWidth + 'px';
+      ind.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, 0, 0)';
+      if (instant) {
+        void ind.offsetWidth;
+        ind.classList.remove('no-anim');
+      }
+      ind.classList.add('ready');
     }
-    function selectField(field) {
-      const chips = Array.from(document.querySelectorAll('#filters .fchip'));
-      if (!chips.length) return;
-      const target = chips.find(c => c.dataset.field === field) || chips[0];
+
+    function selectField(field, { animate = false } = {}) {
+      const btns = Array.from(document.querySelectorAll('#navCatList .nav-cat-btn'));
+      if (!btns.length) return;
+      const prevIdx = btns.findIndex(b => b.dataset.field === currentField);
+      const target = btns.find(b => b.dataset.field === field) || btns[0];
+      const nextIdx = btns.indexOf(target);
       const f = target.dataset.field;
-      chips.forEach(c => {
-        const on = c === target;
-        c.classList.toggle('on', on);
-        c.setAttribute('aria-selected', on ? 'true' : 'false');
+      const changed = f !== currentField;
+      currentField = f;
+
+      btns.forEach(b => {
+        const on = b === target;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
       });
+
       const list = document.getElementById('allNotes');
       const items = Array.from(list.querySelectorAll('.note-item'));
       let visible = 0;
@@ -1546,46 +1780,63 @@
       } else if (emptyEl) {
         emptyEl.hidden = true;
       }
-      const label = target.dataset.label || target.textContent.trim();
-      setNotesTitle(label);
+
+      updateCatIndicator();
+      if (animate && changed && !reducedMotionQuery.matches) {
+        const cls = nextIdx >= prevIdx ? 'tab-slide-right' : 'tab-slide-left';
+        list.classList.remove('tab-slide-right', 'tab-slide-left');
+        applyStaggerDelays(list);
+        void list.offsetWidth;
+        list.classList.add(cls);
+        clearTimeout(tabSlideTimer);
+        tabSlideTimer = setTimeout(() => {
+          list.classList.remove('tab-slide-right', 'tab-slide-left');
+        }, 420);
+      }
     }
-    function buildNavCategories() {
-      const navCatList = document.getElementById('navCatList');
-      if (!navCatList) return;
-      navCatList.innerHTML = '';
-      document.querySelectorAll('#filters .fchip').forEach(chip => {
-        const f = chip.dataset.field;
-        const label = chip.dataset.label || chip.textContent.trim();
-        chip.dataset.label = label;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nav-cat-btn';
-        btn.dataset.field = f;
-        btn.textContent = label;
+
+    function setupNavCategories() {
+      document.querySelectorAll('#navCatList .nav-cat-btn').forEach(btn => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
         btn.addEventListener('click', () => {
-          setCatDrawerOpen(false);
-          selectField(f);
+          const f = btn.dataset.field;
+          if (document.body.classList.contains('is-notes')) {
+            selectField(f, { animate: true });
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            return;
+          }
+          // 記事閲覧時のドロワーから選ぶときはバーを開いたまま記事一覧へシームレス遷移
+          selectField(f, { animate: false });
           go('articles');
         });
-        navCatList.appendChild(btn);
       });
     }
+
     function syncNavCategoryActive(post) {
-      const activeField = post ? (post.dataset.field || '') : '';
+      const activeField = document.body.classList.contains('is-notes')
+        ? currentField
+        : (post ? (post.dataset.field || '') : currentField);
       document.querySelectorAll('#navCatList .nav-cat-btn').forEach(btn => {
         const on = Boolean(activeField) && btn.dataset.field === activeField;
         btn.classList.toggle('on', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
         if (on) btn.setAttribute('aria-current', 'true');
         else btn.removeAttribute('aria-current');
       });
+      const drawerVisible = document.body.classList.contains('is-notes') ||
+        (siteNavEl && siteNavEl.classList.contains('cat-open'));
+      updateCatIndicator({ instant: !drawerVisible });
     }
+
     function setCatDrawerOpen(open) {
       const drawer = document.getElementById('navCatDrawer');
       const btn = document.getElementById('navNotesBtn');
       if (!siteNavEl || !drawer) return;
       const shouldOpen = Boolean(open) && document.body.classList.contains('is-article');
       siteNavEl.classList.toggle('cat-open', shouldOpen);
-      drawer.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+      const isVisible = shouldOpen || document.body.classList.contains('is-notes');
+      drawer.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
       if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
       if (shouldOpen) {
         const activePost = document.querySelector('.post.active');
@@ -1593,18 +1844,25 @@
         const activeBtn = drawer.querySelector('.nav-cat-btn.on');
         if (activeBtn) {
           requestAnimationFrame(() => {
+            updateCatIndicator({ instant: true });
             activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
           });
         }
       }
     }
+
     function onNotesNavClick() {
       if (document.body.classList.contains('is-article')) {
         setCatDrawerOpen(!siteNavEl.classList.contains('cat-open'));
         return;
       }
+      if (document.body.classList.contains('is-notes')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       go('articles');
     }
+
     document.addEventListener('click', e => {
       if (!siteNavEl || !siteNavEl.classList.contains('cat-open')) return;
       if (!siteNavEl.contains(e.target)) setCatDrawerOpen(false);
@@ -1614,23 +1872,14 @@
         setCatDrawerOpen(false);
       }
     });
+
     function updateFilterState() {
-      document.querySelectorAll('#filters .fchip').forEach(chip => {
-        const f = chip.dataset.field;
-        const n = posts.filter(p => p.dataset.field === f).length;
-        const label = chip.dataset.label || chip.textContent.trim();
-        chip.dataset.label = label;
-        chip.classList.toggle('is-empty', n === 0);
-      });
       document.querySelectorAll('#navCatList .nav-cat-btn').forEach(btn => {
         const f = btn.dataset.field;
         const n = posts.filter(p => p.dataset.field === f).length;
         btn.classList.toggle('is-empty', n === 0);
       });
     }
-    document.querySelectorAll('#filters .fchip').forEach(chip => {
-      chip.addEventListener('click', () => selectField(chip.dataset.field));
-    });
 
     // ============================================================
     // PDF ビューア（PDF.js）
@@ -2690,7 +2939,7 @@
     const fontReady = (document.fonts ? document.fonts.load('800 100px Geist') : Promise.resolve()).catch(() => {});
     const postsReady = loadPosts().then(() => { setupPosts(); setupMaterials(); route(); });
     Promise.all([postsReady, pageReady]).then(typesetInitial);
-    Promise.all([postsReady, fontReady]).then(renderAll);
+    Promise.all([postsReady, fontReady]).then(() => { renderAll(); updateCatIndicator({ instant: true }); });
   </script>
 </body>
 </html>
