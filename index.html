@@ -168,30 +168,6 @@
     }
     .nav-links button:hover { color: var(--ink); }
     .nav-links button.active { color: var(--accent-lime); font-weight: 500; }
-    .btn-pill-accent {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 18px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      background: var(--accent-lime);
-      color: #0f0e14;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 0 24px rgba(216, 245, 0, 0.24);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
-    }
-    .btn-pill-accent:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 30px rgba(216, 245, 0, 0.36);
-    }
 
     .page-view { display: none; }
     .page-view.active { display: block; }
@@ -302,8 +278,8 @@
       body.is-home .site-wrapper { padding-top: 0; }
       header.site-nav { padding: 12px 0; }
       .nav-inner { padding: 0 20px; gap: 12px; }
-      .nav-links { display: none; }
-      .btn-pill-accent { padding: 7px 14px; font-size: 12px; }
+      .nav-links { gap: 16px; font-size: 12.5px; }
+      .nav-links button { font-size: 12.5px; }
       .hero { padding: 104px 0 52px; margin-bottom: 24px; }
       .hero-inner { padding: 0 20px; }
       .hero-fractal-wrap { margin-bottom: 24px; }
@@ -919,13 +895,11 @@
         <span>Gnomon</span>
       </button>
 
-      <nav class="nav-links" aria-label="Primary">
-        <button class="active" data-nav="home" onclick="go('home')">Home</button>
-        <button data-nav="notes" onclick="go('articles')">Articles</button>
-        <button data-nav="guide" onclick="go('guide')">Guide</button>
+      <nav class="nav-links" aria-label="メインナビゲーション">
+        <button class="active" data-nav="home" onclick="go('home')">ホーム</button>
+        <button data-nav="notes" onclick="go('articles')">記事一覧</button>
+        <button data-nav="guide" onclick="go('guide')">ガイド</button>
       </nav>
-
-      <button class="btn-pill-accent" onclick="go('articles')">Read Notes</button>
     </div>
   </header>
 
@@ -950,8 +924,8 @@
 
       <section>
         <div class="section-header">
-          <span class="section-title">RECENT ARTICLES</span>
-          <button class="link-btn" onclick="go('articles')">All articles &rarr;</button>
+          <span class="section-title">最近の記事</span>
+          <button class="link-btn" onclick="go('articles')">すべての記事 &rarr;</button>
         </div>
         <ul class="note-list" id="recentList"></ul>
       </section>
@@ -960,15 +934,15 @@
     <!-- ===================== 2. 記事一覧 ===================== -->
     <section id="page-notes" class="page-view">
       <div class="section-header">
-        <span class="section-title" id="notesCount">ALL ARTICLES</span>
+        <span class="section-title" id="notesCount">すべての記事</span>
       </div>
       <div class="filters" id="filters" role="tablist" aria-label="分野フィルタ">
-        <button class="fchip on" data-field="all" role="tab" aria-selected="true">All</button>
-        <button class="fchip" data-field="guide" role="tab" aria-selected="false">Guide</button>
-        <button class="fchip" data-field="stat" role="tab" aria-selected="false">Statistical Mechanics</button>
-        <button class="fchip" data-field="quant" role="tab" aria-selected="false">Quantum Mechanics</button>
-        <button class="fchip" data-field="mech" role="tab" aria-selected="false">Analytical Mechanics</button>
-        <button class="fchip" data-field="math" role="tab" aria-selected="false">Mathematics</button>
+        <button class="fchip on" data-field="all" role="tab" aria-selected="true">すべて</button>
+        <button class="fchip" data-field="guide" role="tab" aria-selected="false">ガイド</button>
+        <button class="fchip" data-field="stat" role="tab" aria-selected="false">統計力学</button>
+        <button class="fchip" data-field="quant" role="tab" aria-selected="false">量子力学</button>
+        <button class="fchip" data-field="mech" role="tab" aria-selected="false">解析力学</button>
+        <button class="fchip" data-field="math" role="tab" aria-selected="false">数学</button>
       </div>
       <ul class="note-list" id="allNotes"></ul>
     </section>
@@ -982,11 +956,11 @@
       <div class="article-shell">
         <aside class="article-sidebar" id="articleSidebar" aria-label="記事情報と目次">
           <div class="article-side-top">
-            <button class="link-btn back-link" onclick="go('articles')">&larr; Back to Articles</button>
+            <button class="link-btn back-link" onclick="go('articles')">&larr; 記事一覧へ</button>
             <div class="note-meta article-side-meta" id="articleSideMeta"></div>
           </div>
           <nav class="article-toc" id="articleToc" aria-label="目次">
-            <div class="toc-title">CONTENTS</div>
+            <div class="toc-title">目次</div>
             <ul class="toc-list" id="tocList"></ul>
           </nav>
         </aside>
@@ -1000,7 +974,7 @@
       <svg class="hex-rule" aria-hidden="true"></svg>
       <div class="colophon">
         <span>&copy; 2026 Gnomon</span>
-        <span id="texStatus">Typeset with KaTeX</span>
+        <span id="texStatus">数式組版: KaTeX</span>
       </div>
     </footer>
   </div>
@@ -1200,7 +1174,7 @@
       document.getElementById('recentList').innerHTML = recent.length
         ? recent.map(cardHtml).join('')
         : empty;
-      setCount('ALL ARTICLES', posts.length);
+      setCount('すべての記事', posts.length);
       updateFilterCounts();
       // 各記事の頭に見出し（日付・分野・タイトル・六角形の文字）を付ける
       posts.forEach(p => {
@@ -1261,7 +1235,7 @@
           if (show) n++;
         });
         const label = chip.dataset.label || chip.textContent.trim();
-        setCount(f === 'all' ? 'ALL ARTICLES' : label.toUpperCase(), n);
+        setCount(f === 'all' ? 'すべての記事' : label, n);
       });
     });
 
@@ -1462,7 +1436,7 @@
     // ---------- 学術ボックス（.thm / .def / .note）と折りたたみ証明（details.proof）の整形 ----------
     const QED_HTML = '<span class="qed-mark" aria-label="Q.E.D."><svg class="qed-svg" viewBox="0 0 12 13" aria-hidden="true"><polygon points="6,1 11,3.75 11,9.25 6,12 1,9.25 1,3.75"/></svg></span>';
     function enhanceAcademicBlocks(body) {
-      const defaults = { thm: 'Theorem', def: 'Definition', note: 'Note' };
+      const defaults = { thm: '定理', def: '定義', note: '補足' };
       body.querySelectorAll('.thm, .def, .note').forEach(box => {
         if (box.querySelector(':scope > .box-head, :scope > .box-label')) return;
         const kind = box.classList.contains('def') ? 'def' : (box.classList.contains('note') ? 'note' : 'thm');
@@ -1486,7 +1460,7 @@
         let sum = det.querySelector(':scope > summary');
         if (!sum) {
           sum = document.createElement('summary');
-          sum.textContent = 'Proof';
+          sum.textContent = '証明';
           det.prepend(sum);
         }
         let inner = det.querySelector(':scope > .proof-body');
@@ -1541,11 +1515,11 @@
       const status = document.getElementById('texStatus');
       if (!katexReady) return;
       const s = post ? texStats.get(post) : null;
-      status.textContent = (s && s.total) ? 'Typeset with KaTeX · ' + s.ok + '/' + s.total : 'Typeset with KaTeX';
+      status.textContent = (s && s.total) ? '数式組版: KaTeX · ' + s.ok + '/' + s.total : '数式組版: KaTeX';
     }
     function typesetContainer(root) {
       const status = document.getElementById('texStatus');
-      if (typeof katex === 'undefined') { status.textContent = 'KaTeX failed to load'; return; }
+      if (typeof katex === 'undefined') { status.textContent = 'KaTeX の読み込みに失敗しました'; return; }
       if (!root) return;
       let ok = 0, total = 0;
       const existing = texStats.get(root);
@@ -1865,7 +1839,7 @@
     });
     function typesetInitial() {
       if (typeof katex === 'undefined') {
-        document.getElementById('texStatus').textContent = 'KaTeX failed to load';
+        document.getElementById('texStatus').textContent = 'KaTeX の読み込みに失敗しました';
         return;
       }
       katexReady = true;
