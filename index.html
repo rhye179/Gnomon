@@ -84,11 +84,9 @@
     body.is-home .site-wrapper {
       padding-top: 0;
     }
-    body.is-notes .site-wrapper {
-      padding-top: 112px;
-    }
+    body.is-notes .site-wrapper,
     body.is-article .site-wrapper {
-      padding-top: 76px;
+      padding-top: 112px;
     }
 
     /* オーロラの階調を滑らかに保つ微細なノイズ */
@@ -144,7 +142,8 @@
     }
     header.site-nav.cat-open,
     body.is-notes header.site-nav,
-    html[data-init-route="notes"] header.site-nav {
+    body.is-article header.site-nav,
+    html[data-init-route] header.site-nav {
       background: rgba(15, 14, 20, 0.88);
     }
     html[data-init-route] header.site-nav,
@@ -175,7 +174,8 @@
     }
     header.site-nav.cat-open .nav-cat-drawer,
     body.is-notes header.site-nav .nav-cat-drawer,
-    html[data-init-route="notes"] header.site-nav .nav-cat-drawer {
+    body.is-article header.site-nav .nav-cat-drawer,
+    html[data-init-route] header.site-nav .nav-cat-drawer {
       grid-template-rows: 1fr;
       opacity: 1;
       visibility: visible;
@@ -207,7 +207,8 @@
     }
     header.site-nav.cat-open .nav-cat-inner,
     body.is-notes header.site-nav .nav-cat-inner,
-    html[data-init-route="notes"] header.site-nav .nav-cat-inner {
+    body.is-article header.site-nav .nav-cat-inner,
+    html[data-init-route] header.site-nav .nav-cat-inner {
       transform: translateY(0);
     }
     .nav-cat-inner::-webkit-scrollbar { display: none; }
@@ -257,6 +258,7 @@
       .nav-cat-drawer,
       header.site-nav.cat-open .nav-cat-drawer,
       body.is-notes header.site-nav .nav-cat-drawer,
+      body.is-article header.site-nav .nav-cat-drawer,
       .nav-cat-inner,
       .nav-cat-indicator {
         transition: none;
@@ -533,8 +535,8 @@
     @media (max-width: 680px) {
       .site-wrapper { padding: 84px 20px calc(64px + env(safe-area-inset-bottom, 0px)); }
       body.is-home .site-wrapper { padding-top: 0; }
-      body.is-notes .site-wrapper { padding-top: 98px; }
-      body.is-article .site-wrapper { padding-top: 68px; }
+      body.is-notes .site-wrapper,
+      body.is-article .site-wrapper { padding-top: 98px; }
       .nav-inner { padding: 12px 20px; gap: 12px; }
       .nav-cat-inner { padding: 0 20px; gap: 18px; }
       .nav-cat-btn { font-size: 13px; padding: 11px 2px 10px; }
@@ -615,12 +617,6 @@
 
     /* ---------- 記事（660px + 広幅時 1180px〜 左スティッキーサイドバー & 右Tufte傍注） ---------- */
     .article-shell { position: relative; }
-    .article-side-top {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px 16px; margin-bottom: 18px;
-    }
-    .article-side-meta { margin-bottom: 0; }
-    .article-side-meta:empty { display: none; }
     .article-toc { display: none; }
     @media (min-width: 1180px) {
       .article-shell {
@@ -631,20 +627,12 @@
       }
       .article-sidebar {
         position: sticky;
-        top: 74px;
-        max-height: calc(100vh - 94px);
+        top: 118px;
+        max-height: calc(100vh - 138px);
         overflow-y: auto;
         padding-top: 2px;
         font-size: 12px;
         line-height: 1.55;
-      }
-      .article-side-top {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 24px;
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--border-hairline);
       }
       .article-toc.has-items { display: block; }
       .article-main { grid-column: 2; min-width: 0; }
@@ -697,7 +685,6 @@
       }
     }
 
-    .back-link { margin-bottom: 0; display: inline-block; }
     .article-header {
       display: grid; grid-template-columns: 1fr 112px; gap: 24px; align-items: end;
       margin-bottom: 36px; padding-bottom: 22px; border-bottom: 1.5px solid var(--accent-purple);
@@ -717,7 +704,7 @@
     .article-body h2 {
       display: flex; align-items: center; gap: 12px;
       font-size: 18px; font-weight: 700; margin: 44px 0 16px;
-      scroll-margin-top: 88px;
+      scroll-margin-top: 124px;
       font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
     }
     .num-box {
@@ -1296,7 +1283,7 @@
 
       <nav class="nav-links" aria-label="メインナビゲーション">
         <button class="active" data-nav="home" onclick="go('home')">ホーム</button>
-        <button id="navNotesBtn" data-nav="notes" aria-controls="navCatDrawer" aria-expanded="false" onclick="onNotesNavClick()">記事一覧</button>
+        <button id="navNotesBtn" data-nav="notes" onclick="onNotesNavClick()">記事一覧</button>
         <button data-nav="guide" onclick="go('guide')">ガイド</button>
       </nav>
     </div>
@@ -1354,11 +1341,7 @@
          書き方は articles/_template.html と運用ガイド（#guide）を参照。 -->
     <article id="page-article" class="page-view">
       <div class="article-shell">
-        <aside class="article-sidebar" id="articleSidebar" aria-label="記事情報と目次">
-          <div class="article-side-top">
-            <button class="link-btn back-link" onclick="go('articles')">&larr; 記事一覧へ</button>
-            <div class="note-meta article-side-meta" id="articleSideMeta"></div>
-          </div>
+        <aside class="article-sidebar" id="articleSidebar" aria-label="目次">
           <nav class="article-toc" id="articleToc" aria-label="目次">
             <div class="toc-title">目次</div>
             <ul class="toc-list" id="tocList"></ul>
@@ -1421,10 +1404,8 @@
     function buildToc(post) {
       const nav = document.getElementById('articleToc');
       const list = document.getElementById('tocList');
-      const sideMeta = document.getElementById('articleSideMeta');
       if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
       list.innerHTML = '';
-      if (sideMeta) sideMeta.innerHTML = post ? metaHtml(post) : '';
       if (!post) { nav.classList.remove('has-items'); return; }
       const headings = Array.from(post.querySelectorAll('.article-body h2'));
       if (!headings.length) { nav.classList.remove('has-items'); return; }
@@ -1508,14 +1489,14 @@
         }
       }
       buildToc(post);
-      if (page === 'notes') {
-        setCatDrawerOpen(false);
-        const drawer = document.getElementById('navCatDrawer');
+      const drawer = document.getElementById('navCatDrawer');
+      if (siteNavEl) siteNavEl.classList.remove('cat-open');
+      if (page === 'notes' || page === 'article') {
         if (drawer) drawer.setAttribute('aria-hidden', 'false');
-        syncNavCategoryActive(null);
+        syncNavCategoryActive(page === 'notes' ? null : post);
       } else {
-        setCatDrawerOpen(false);
-        syncNavCategoryActive(post);
+        if (drawer) drawer.setAttribute('aria-hidden', 'true');
+        syncNavCategoryActive(null);
       }
       updateTexStatus(post);
       hideEqPreview();
@@ -1561,12 +1542,12 @@
         btn.classList.toggle('active', btn.dataset.nav === activeNav);
       });
 
-      // 記事一覧へ移るときはカテゴリーバーを先に開いた状態にし、遷移中もレイアウトを動かさない
-      if (page === 'notes' && siteNavEl) {
+      // 記事一覧・記事へ移るときはカテゴリーバーを先に開いた状態にし、遷移中もレイアウトを動かさない
+      if ((page === 'notes' || page === 'article') && siteNavEl) {
         siteNavEl.classList.add('cat-open');
         const drawer = document.getElementById('navCatDrawer');
         if (drawer) drawer.setAttribute('aria-hidden', 'false');
-        syncNavCategoryActive(null);
+        syncNavCategoryActive(page === 'notes' ? null : post);
       }
 
       const prevView = document.querySelector('.page-view.active');
@@ -1825,53 +1806,18 @@
         else btn.removeAttribute('aria-current');
       });
       const drawerVisible = document.body.classList.contains('is-notes') ||
+        document.body.classList.contains('is-article') ||
         (siteNavEl && siteNavEl.classList.contains('cat-open'));
       updateCatIndicator({ instant: !drawerVisible });
     }
 
-    function setCatDrawerOpen(open) {
-      const drawer = document.getElementById('navCatDrawer');
-      const btn = document.getElementById('navNotesBtn');
-      if (!siteNavEl || !drawer) return;
-      const shouldOpen = Boolean(open) && document.body.classList.contains('is-article');
-      siteNavEl.classList.toggle('cat-open', shouldOpen);
-      const isVisible = shouldOpen || document.body.classList.contains('is-notes');
-      drawer.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
-      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
-      if (shouldOpen) {
-        const activePost = document.querySelector('.post.active');
-        syncNavCategoryActive(activePost);
-        const activeBtn = drawer.querySelector('.nav-cat-btn.on');
-        if (activeBtn) {
-          requestAnimationFrame(() => {
-            updateCatIndicator({ instant: true });
-            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          });
-        }
-      }
-    }
-
     function onNotesNavClick() {
-      if (document.body.classList.contains('is-article')) {
-        setCatDrawerOpen(!siteNavEl.classList.contains('cat-open'));
-        return;
-      }
       if (document.body.classList.contains('is-notes')) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       go('articles');
     }
-
-    document.addEventListener('click', e => {
-      if (!siteNavEl || !siteNavEl.classList.contains('cat-open')) return;
-      if (!siteNavEl.contains(e.target)) setCatDrawerOpen(false);
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && siteNavEl && siteNavEl.classList.contains('cat-open')) {
-        setCatDrawerOpen(false);
-      }
-    });
 
     function updateFilterState() {
       document.querySelectorAll('#navCatList .nav-cat-btn').forEach(btn => {
