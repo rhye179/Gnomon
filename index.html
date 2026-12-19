@@ -644,11 +644,17 @@
     .qed-svg polygon { fill: none; stroke: currentColor; stroke-width: 1.35; }
 
     .math-display {
+      position: relative;
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) 24px;
+      align-items: center;
+      column-gap: 10px;
       margin: 24px 0; padding: 0;
       text-align: center;
       scroll-margin-top: 84px;
       border-radius: var(--radius);
     }
+    .math-display.tex-error { display: block; }
     .math-display.eq-highlight {
       animation: eq-flash 1.6s ease-out;
     }
@@ -715,31 +721,37 @@
     .eq-preview .katex-display { margin: 0; width: max-content; transform-origin: left top; }
     .eq-preview .katex { font-size: 0.92em; color: var(--ink); }
     .math-display .math-scroll {
+      grid-column: 2;
+      min-width: 0;
       overflow-x: auto; overflow-y: hidden; padding: 4px 0;
       text-align: center; -webkit-overflow-scrolling: touch;
     }
     .math-display .math-scroll > .katex-display,
     .math-display > .katex-display { margin: 0; width: max-content; min-width: 100%; }
     .math-display.has-tag {
-      display: flex; align-items: center; gap: 12px;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
       overflow: visible; padding: 0;
     }
-    .math-display.has-tag .math-scroll {
-      flex: 1 1 auto; min-width: 0;
-    }
     .math-display.has-tag .math-tag {
-      flex: none; font-size: 0.95em; color: var(--text-secondary); white-space: nowrap;
+      grid-column: 3;
+      justify-self: end;
+      font-size: 0.95em; color: var(--text-secondary); white-space: nowrap;
     }
     .math-display.has-tag .math-tag .tag { position: static; }
     .math-display.has-tag .math-tag .strut { display: none; }
     .math-display.has-tag.tag-stacked {
-      flex-direction: column; align-items: stretch; gap: 4px;
+      grid-template-columns: 24px minmax(0, 1fr);
+      row-gap: 4px;
     }
     .math-display.has-tag.tag-stacked .math-scroll {
-      flex: none; width: 100%;
+      grid-column: 1 / -1; grid-row: 1; width: 100%;
+    }
+    .math-display.has-tag.tag-stacked > .copy-btn {
+      grid-column: 1; grid-row: 2; justify-self: start;
     }
     .math-display.has-tag.tag-stacked .math-tag {
-      align-self: flex-end; font-size: 0.78em; opacity: 0.85; line-height: 1.2;
+      grid-column: 2; grid-row: 2; justify-self: end;
+      font-size: 0.78em; opacity: 0.85; line-height: 1.2;
     }
     .math-display.is-fitted .math-scroll {
       overflow-x: clip; overflow-y: visible;
@@ -751,8 +763,17 @@
       transform-origin: left top;
     }
     @media (max-width: 640px) {
-      .math-display { margin: 18px 0; }
-      .math-display.has-tag { gap: 8px; }
+      .math-display {
+        margin: 18px 0;
+        grid-template-columns: 22px minmax(0, 1fr) 22px;
+        column-gap: 6px;
+      }
+      .math-display.has-tag {
+        grid-template-columns: 22px minmax(0, 1fr) auto;
+      }
+      .math-display.has-tag.tag-stacked {
+        grid-template-columns: 22px minmax(0, 1fr);
+      }
       .math-display .katex { font-size: 0.92em; }
       .math-display.has-tag .math-tag { font-size: 0.85em; }
     }
@@ -824,6 +845,94 @@
     .article-body pre code { background: none; border: none; padding: 0; font-size: inherit; }
     .article-body :not(pre) > code { overflow-wrap: anywhere; }   /* 長いコマンドも折り返す */
     .article-body pre { max-width: 100%; }
+
+    /* ---------- コピーボタン（コードブロック・ディスプレイ数式） ---------- */
+    .code-block {
+      position: relative;
+      margin: 0 0 20px;
+    }
+    .code-block > pre {
+      margin: 0;
+      padding-right: 42px;
+    }
+    .tikz-src .code-block {
+      margin: 8px 0 0;
+    }
+    .tikz-src .code-block > pre {
+      margin-top: 0;
+      padding-right: 40px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--text-muted);
+      opacity: 0.36;
+      cursor: pointer;
+      transition: opacity 0.16s ease, color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .copy-btn svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      pointer-events: none;
+    }
+    .code-block:hover > .copy-btn,
+    .code-block:focus-within > .copy-btn,
+    .math-display:hover > .copy-btn,
+    .math-display:focus-within > .copy-btn {
+      opacity: 0.85;
+      background: rgba(24, 22, 36, 0.82);
+      border-color: var(--border-hairline);
+    }
+    .copy-btn:hover,
+    .copy-btn:focus-visible {
+      opacity: 1;
+      color: var(--ink);
+      background: var(--surface-elevated);
+      border-color: var(--text-muted);
+      outline: none;
+    }
+    .copy-btn.is-copied {
+      opacity: 1;
+      color: var(--ink);
+      background: var(--surface-elevated);
+      border-color: var(--border-hairline);
+    }
+    .math-display > .copy-btn {
+      position: static;
+      grid-column: 1;
+      justify-self: start;
+      align-self: center;
+      width: 24px;
+      height: 24px;
+      opacity: 0.24;
+    }
+    .math-display > .copy-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+    @media (max-width: 640px) {
+      .math-display > .copy-btn {
+        width: 22px;
+        height: 22px;
+      }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .copy-btn { opacity: 0.5; }
+      .math-display > .copy-btn { opacity: 0.38; }
+    }
 
     /* 記事：#posts の中で表示中の1本だけを見せる */
     .post { display: none; }
@@ -1127,6 +1236,7 @@
       posts.forEach(p => p.classList.toggle('active', p === post));
       window.scrollTo(0, 0);
       if (post) {
+        setupCodeCopy(post);                                   // コードブロックにコピーボタンを設置
         post.querySelectorAll('.pdf-view').forEach(showPdf);   // 開いた記事の PDF だけ読み込む
         if (katexReady) {
           typesetContainer(post);                              // 開いた記事の数式だけ組版する
@@ -1571,6 +1681,111 @@
       };
     });
 
+    // ---------- コピーボタン（コードブロック・ディスプレイ数式） ----------
+    const COPY_ICON_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.2"/><path d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8"/></svg>';
+    const CHECK_ICON_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>';
+    const STRIP_MATH_ENVS = new Set([
+      'align', 'align*', 'aligned',
+      'equation', 'equation*',
+      'gather', 'gather*', 'gathered',
+      'multline', 'multline*',
+      'split',
+      'flalign', 'flalign*',
+      'alignat', 'alignat*',
+      'eqnarray', 'eqnarray*'
+    ]);
+    function isWrappedBySingleEnv(body, env) {
+      const re = new RegExp('\\\\(begin|end)\\{' + env.replace('*', '\\*') + '\\}', 'g');
+      let depth = 0, m;
+      while ((m = re.exec(body)) !== null) {
+        depth += (m[1] === 'begin') ? 1 : -1;
+        if (depth < 0) return false;
+      }
+      return depth === 0;
+    }
+    function extractRawMath(tex) {
+      let s = String(tex || '').trim();
+      const stripMeta = str => str
+        .replace(/(?:\\tag\*?\{[^{}]*\}|\\label\{[^{}]*\})\s*$/g, '')
+        .replace(/^\s*(?:\\tag\*?\{[^{}]*\}|\\label\{[^{}]*\})/g, '')
+        .trim();
+      let prev;
+      do {
+        prev = s;
+        s = stripMeta(s);
+        if ((s.startsWith('$$') && s.endsWith('$$') && s.length >= 4)) {
+          s = s.slice(2, -2).trim();
+        } else if (s.startsWith('\\[') && s.endsWith('\\]') && s.length >= 4) {
+          s = s.slice(2, -2).trim();
+        }
+        const m = s.match(/^\\begin\{([a-zA-Z]+\*?)\}(?:\{[^}]*\})?(?:\[[^\]]*\])?([\s\S]*?)\\end\{\1\}$/);
+        if (m && STRIP_MATH_ENVS.has(m[1]) && isWrappedBySingleEnv(m[2], m[1])) {
+          s = m[2].trim();
+        }
+      } while (s !== prev);
+      return s;
+    }
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      return ok;
+    }
+    function createCopyButton(getText, label) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+      btn.innerHTML = COPY_ICON_SVG;
+      let timer = 0;
+      btn.addEventListener('click', async e => {
+        e.stopPropagation();
+        const text = getText();
+        if (!text) return;
+        const ok = await copyTextToClipboard(text);
+        if (!ok) return;
+        btn.classList.add('is-copied');
+        btn.innerHTML = CHECK_ICON_SVG;
+        btn.title = 'コピーしました';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.classList.remove('is-copied');
+          btn.innerHTML = COPY_ICON_SVG;
+          btn.title = label;
+        }, 1500);
+      });
+      return btn;
+    }
+    function setupCodeCopy(root) {
+      if (!root) return;
+      root.querySelectorAll('.article-body pre, .tikz-src pre').forEach(pre => {
+        if (pre.dataset.copyReady) return;
+        pre.dataset.copyReady = '1';
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        const btn = createCopyButton(() => {
+          const code = pre.querySelector('code');
+          return (code ? code.textContent : pre.textContent).replace(/\n$/, '');
+        }, 'コードをコピー');
+        wrap.appendChild(btn);
+      });
+    }
+
     // ---------- KaTeX：data-tex から遅延描画（開いた記事だけ組版して初回表示を高速化） ----------
     let katexReady = false;
     const texStats = new WeakMap();
@@ -1602,14 +1817,15 @@
               const eqWrap = document.createElement('div');
               eqWrap.className = 'math-scroll';
               eqWrap.appendChild(kd);
+              const copyBtn = createCopyButton(() => extractRawMath(tex), '数式ソースをコピー');
               if (tag) {
                 const tagWrap = document.createElement('span');
                 tagWrap.className = 'math-tag katex';
                 tagWrap.appendChild(tag);
                 el.classList.add('has-tag');
-                el.append(eqWrap, tagWrap);
+                el.append(copyBtn, eqWrap, tagWrap);
               } else {
-                el.append(eqWrap);
+                el.append(copyBtn, eqWrap);
               }
             }
           }
