@@ -211,8 +211,14 @@
       outline: 2px solid var(--accent-lime); outline-offset: 2px; border-radius: var(--radius);
     }
 
-    /* ---------- 記事（660px + 広幅時 1180px〜 左スティッキー目次 & 右Tufte傍注） ---------- */
+    /* ---------- 記事（660px + 広幅時 1180px〜 左スティッキーサイドバー & 右Tufte傍注） ---------- */
     .article-shell { position: relative; }
+    .article-side-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px 16px; margin-bottom: 18px;
+    }
+    .article-side-meta { margin-bottom: 0; }
+    .article-side-meta:empty { display: none; }
     .article-toc { display: none; }
     @media (min-width: 1180px) {
       .article-shell {
@@ -221,14 +227,24 @@
         gap: 32px;
         align-items: start;
       }
-      .article-toc.has-items {
-        display: block;
+      .article-sidebar {
         position: sticky;
         top: 32px;
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
         padding-top: 6px;
         font-size: 12px;
         line-height: 1.55;
       }
+      .article-side-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .article-toc.has-items { display: block; }
       .article-main { grid-column: 2; min-width: 0; }
     }
     .toc-title {
@@ -279,14 +295,14 @@
       }
     }
 
-    .back-link { margin-bottom: 24px; display: inline-block; }
+    .back-link { margin-bottom: 0; display: inline-block; }
     .article-header {
       display: grid; grid-template-columns: 1fr 112px; gap: 24px; align-items: end;
       margin-bottom: 36px; padding-bottom: 22px; border-bottom: 1.5px solid var(--accent-purple);
     }
     .article-header svg { display: block; width: 112px; height: 112px; }
     .article-title {
-      font-size: 25px; font-weight: 700; line-height: 1.45; margin-top: 8px;
+      font-size: 25px; font-weight: 700; line-height: 1.45; margin-top: 0;
       font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
     }
     @media (max-width: 640px) {
@@ -366,7 +382,33 @@
     .qed-svg { width: 11px; height: 12px; display: block; }
     .qed-svg polygon { fill: none; stroke: currentColor; stroke-width: 1.35; }
 
-    .math-display { margin: 24px 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+    .math-display {
+      margin: 24px 0; padding: 4px 0;
+      overflow-x: auto; overflow-y: hidden; text-align: center;
+      -webkit-overflow-scrolling: touch;
+    }
+    .math-display > .katex-display { margin: 0; width: max-content; min-width: 100%; }
+    .math-display.has-tag {
+      display: flex; align-items: center; gap: 12px;
+      overflow: visible; padding: 0;
+    }
+    .math-display.has-tag .math-scroll {
+      flex: 1 1 auto; min-width: 0;
+      overflow-x: auto; overflow-y: hidden; padding: 4px 0;
+      text-align: center; -webkit-overflow-scrolling: touch;
+    }
+    .math-display.has-tag .math-scroll > .katex-display { margin: 0; width: max-content; min-width: 100%; }
+    .math-display.has-tag .math-tag {
+      flex: none; font-size: 0.95em; color: var(--text-secondary); white-space: nowrap;
+    }
+    .math-display.has-tag .math-tag .tag { position: static; }
+    .math-display.has-tag .math-tag .strut { display: none; }
+    @media (max-width: 640px) {
+      .math-display { margin: 18px 0; }
+      .math-display.has-tag { gap: 8px; }
+      .math-display .katex { font-size: 0.92em; }
+      .math-display.has-tag .math-tag { font-size: 0.85em; }
+    }
 
     /* 図枠：スイス・モノグラフ（上下罫線・塗り無し） */
     .figure-block {
@@ -587,12 +629,17 @@
          書き方は articles/_template.html と運用ガイド（#guide）を参照。 -->
     <article id="page-article" class="page-view">
       <div class="article-shell">
-        <nav class="article-toc" id="articleToc" aria-label="目次">
-          <div class="toc-title">CONTENTS</div>
-          <ul class="toc-list" id="tocList"></ul>
-        </nav>
+        <aside class="article-sidebar" id="articleSidebar" aria-label="記事情報と目次">
+          <div class="article-side-top">
+            <button class="link-btn back-link" onclick="go('articles')">&larr; Back to Articles</button>
+            <div class="note-meta article-side-meta" id="articleSideMeta"></div>
+          </div>
+          <nav class="article-toc" id="articleToc" aria-label="目次">
+            <div class="toc-title">CONTENTS</div>
+            <ul class="toc-list" id="tocList"></ul>
+          </nav>
+        </aside>
         <div class="article-main">
-          <button class="link-btn back-link" onclick="go('articles')">&larr; Back to Articles</button>
           <div id="posts"></div>
         </div>
       </div>
@@ -638,8 +685,10 @@
     function buildToc(post) {
       const nav = document.getElementById('articleToc');
       const list = document.getElementById('tocList');
+      const sideMeta = document.getElementById('articleSideMeta');
       if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
       list.innerHTML = '';
+      if (sideMeta) sideMeta.innerHTML = post ? metaHtml(post) : '';
       if (!post) { nav.classList.remove('has-items'); return; }
       const headings = Array.from(post.querySelectorAll('.article-body h2'));
       if (!headings.length) { nav.classList.remove('has-items'); return; }
@@ -760,7 +809,7 @@
       posts.forEach(p => {
         const h = document.createElement('div');
         h.className = 'article-header';
-        h.innerHTML = '<div><div class="note-meta">' + metaHtml(p) + '</div></div>' +
+        h.innerHTML = '<div></div>' +
           '<svg class="hexmark" data-text="' + p.dataset.letter + '" data-detail="1" aria-hidden="true"></svg>';
         const title = p.querySelector('.post-title');
         if (title) { title.classList.add('article-title'); h.firstChild.appendChild(title); }
@@ -1064,6 +1113,20 @@
         total++;
         try {
           katex.render(tex, el, { displayMode: display, throwOnError: true });
+          if (display) {
+            const tag = el.querySelector(':scope > .katex-display > .katex > .katex-html > .tag');
+            if (tag) {
+              const kd = el.firstElementChild;
+              const eqWrap = document.createElement('div');
+              eqWrap.className = 'math-scroll';
+              eqWrap.appendChild(kd);
+              const tagWrap = document.createElement('span');
+              tagWrap.className = 'math-tag katex';
+              tagWrap.appendChild(tag);
+              el.classList.add('has-tag');
+              el.append(eqWrap, tagWrap);
+            }
+          }
           ok++;
         } catch (e) {
           el.textContent = tex;
