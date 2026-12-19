@@ -70,19 +70,55 @@
       書き間違えた式は、その式だけが赤い点線の枠で原文のまま表示され、ほかの式は止まりません。ページ下の「Typeset with KaTeX · n/n」の2つの数字がそろっていれば、全部の式が正しく組めています。
     </p>
 
-    <h2><span class="num-box"><svg class="hexmark" data-text="4" data-top="20" data-detail="5" aria-label="4"></svg></span>定理と節番号</h2>
-<pre><code>&lt;div class="theorem-box"&gt;
-  &lt;span class="theorem-label"&gt;定理（名前）&lt;/span&gt;
-  本文……
+    <h2><span class="num-box"><svg class="hexmark" data-text="4" data-top="20" data-detail="5" aria-label="4"></svg></span>定理・定義・注意・証明と数式参照</h2>
+    <p>
+      定理（<code>.thm</code>）・定義（<code>.def</code>）・注意（<code>.note</code>）のボックスと、折りたたみ可能な証明（<code>&lt;details class="proof"&gt;</code>）が使えます。<code>data-label</code> と <code>data-title</code> を付けると見出しが自動で組まれ、証明の末尾には中抜き六角形の Q.E.D. マークが自動で入ります（従来の <code>.theorem-box</code> もそのまま使えます）。
+    </p>
+<pre><code>&lt;div class="def" data-label="Definition 1.1" data-title="分配関数"&gt;
+  &lt;p&gt;逆温度 &lt;span class="tex-inline" data-tex="\beta"&gt;&lt;/span&gt; に対し、分配関数を次で定める。&lt;/p&gt;
+  &lt;div class="math-display" data-tex="Z(\beta) = \mathrm{Tr}\,e^{-\beta H} \tag{G.1}"&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="thm" data-label="Theorem 1.2" data-title="内部エネルギー"&gt;
+  &lt;p&gt;式(G.1) から、平衡状態の内部エネルギーは次式で与えられる。&lt;/p&gt;
+  &lt;div class="math-display" data-tex="E = -\frac{\partial}{\partial \beta}\ln Z(\beta) \tag{G.2}"&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;details class="proof"&gt;
+  &lt;summary&gt;Proof&lt;/summary&gt;
+  &lt;p&gt;式(G.1) の両辺を &lt;span class="tex-inline" data-tex="\beta"&gt;&lt;/span&gt; で微分すれば直ちに従う。&lt;/p&gt;
+&lt;/details&gt;
+
+&lt;div class="note" data-label="Note"&gt;
+  &lt;p&gt;明示的に &lt;a class="eq-ref" data-eq="G.2"&gt;(G.2)&lt;/a&gt; と書くこともできます。&lt;/p&gt;
 &lt;/div&gt;
 
 &lt;h2&gt;&lt;span class="num-box"&gt;&lt;svg class="hexmark" data-text="1"
   data-top="20" data-detail="5"&gt;&lt;/svg&gt;&lt;/span&gt;節の見出し&lt;/h2&gt;</code></pre>
-    <p>節番号は <code>data-text</code> に書いた数字が六角形で組まれます。定理の枠は次のように表示されます。</p>
-    <div class="theorem-box">
-      <span class="theorem-label">定理（見本）</span>
-      連続関数 <span class="tex-inline" data-tex="f"></span> の原始関数を <span class="tex-inline" data-tex="F"></span> とすると、次式が成り立つ。
-      <div class="math-display" data-tex="\int_a^b f(x)\,dx = F(b) - F(a)"></div>
+    <p>
+      <code>\tag{...}</code> を付けた式は記事内で自動的に番号登録されます。本文に <code>(G.1)</code> のように書くか、<code>&lt;a class="eq-ref" data-eq="G.1"&gt;&lt;/a&gt;</code> と書くと相互参照リンクになり、<strong>ホバーで数式プレビュー</strong>、<strong>クリックで該当式へジャンプ＆一時ハイライト</strong>が動きます。節番号は <code>data-text</code> に書いた数字が六角形で組まれます。
+    </p>
+    <p>実際の表示は次のようになります（証明の開閉や、式(G.1)・式(G.2) のホバー／クリックを試せます）。</p>
+    <div class="def" data-label="Definition 1.1" data-title="分配関数（見本）">
+      <p>逆温度 <span class="tex-inline" data-tex="\beta = (k_{\mathrm{B}}T)^{-1}"></span> に対し、分配関数を次で定める。</p>
+      <div class="math-display" data-tex="Z(\beta) = \mathrm{Tr}\,e^{-\beta H} \tag{G.1}"></div>
+    </div>
+    <div class="thm" data-label="Theorem 1.2" data-title="内部エネルギー（見本）">
+      <p>式(G.1) から、平衡状態の内部エネルギーは次式で与えられる。</p>
+      <div class="math-display" data-tex="E = -\frac{\partial}{\partial \beta}\ln Z(\beta) \tag{G.2}"></div>
+    </div>
+    <details class="proof">
+      <summary>Proof</summary>
+      <p>
+        式(G.1) の両辺を <span class="tex-inline" data-tex="\beta"></span> で微分すると
+        <span class="tex-inline" data-tex="\partial_\beta Z = -\mathrm{Tr}(H e^{-\beta H})"></span>
+        となる。両辺を <span class="tex-inline" data-tex="Z"></span> で割り符号を反転させれば、式(G.2) を得る。
+      </p>
+    </details>
+    <div class="note" data-label="Note" data-title="補足（見本）">
+      <p>
+        最初から開いておきたい証明には <code>&lt;details class="proof" open&gt;</code> を付けます。数式番号は明示的な <a class="eq-ref" data-eq="G.1">(G.1)</a> 形式でも、本文中の (G.2) 形式でも同じように動作します。
+      </p>
     </div>
 
     <h2><span class="num-box"><svg class="hexmark" data-text="5" data-top="20" data-detail="5" aria-label="5"></svg></span>図を入れる（TikZ）</h2>
