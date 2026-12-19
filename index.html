@@ -644,9 +644,8 @@
     .qed-svg polygon { fill: none; stroke: currentColor; stroke-width: 1.35; }
 
     .math-display {
-      margin: 24px 0; padding: 4px 0;
-      overflow-x: auto; overflow-y: hidden; text-align: center;
-      -webkit-overflow-scrolling: touch;
+      margin: 24px 0; padding: 0;
+      text-align: center;
       scroll-margin-top: 84px;
       border-radius: var(--radius);
     }
@@ -702,13 +701,24 @@
       opacity: 0;
       transform: translateY(4px);
       transition: opacity .12s ease, transform .12s ease;
-      overflow-x: auto;
+      overflow-x: clip;
+      overflow-y: visible;
     }
     .eq-preview.show { opacity: 1; transform: translateY(0); }
-    .eq-preview.is-touch { pointer-events: auto; -webkit-overflow-scrolling: touch; }
+    .eq-preview.is-touch { pointer-events: auto; }
     .eq-preview[hidden] { display: none; }
-    .eq-preview .katex-display { margin: 0; }
+    .eq-preview .eq-preview-inner {
+      overflow-x: clip;
+      overflow-y: visible;
+      box-sizing: content-box;
+    }
+    .eq-preview .katex-display { margin: 0; width: max-content; transform-origin: left top; }
     .eq-preview .katex { font-size: 0.92em; color: var(--ink); }
+    .math-display .math-scroll {
+      overflow-x: auto; overflow-y: hidden; padding: 4px 0;
+      text-align: center; -webkit-overflow-scrolling: touch;
+    }
+    .math-display .math-scroll > .katex-display,
     .math-display > .katex-display { margin: 0; width: max-content; min-width: 100%; }
     .math-display.has-tag {
       display: flex; align-items: center; gap: 12px;
@@ -716,15 +726,30 @@
     }
     .math-display.has-tag .math-scroll {
       flex: 1 1 auto; min-width: 0;
-      overflow-x: auto; overflow-y: hidden; padding: 4px 0;
-      text-align: center; -webkit-overflow-scrolling: touch;
     }
-    .math-display.has-tag .math-scroll > .katex-display { margin: 0; width: max-content; min-width: 100%; }
     .math-display.has-tag .math-tag {
       flex: none; font-size: 0.95em; color: var(--text-secondary); white-space: nowrap;
     }
     .math-display.has-tag .math-tag .tag { position: static; }
     .math-display.has-tag .math-tag .strut { display: none; }
+    .math-display.has-tag.tag-stacked {
+      flex-direction: column; align-items: stretch; gap: 4px;
+    }
+    .math-display.has-tag.tag-stacked .math-scroll {
+      flex: none; width: 100%;
+    }
+    .math-display.has-tag.tag-stacked .math-tag {
+      align-self: flex-end; font-size: 0.78em; opacity: 0.85; line-height: 1.2;
+    }
+    .math-display.is-fitted .math-scroll {
+      overflow-x: clip; overflow-y: visible;
+      box-sizing: content-box;
+      text-align: left;
+    }
+    .math-display.is-fitted .math-scroll > .katex-display {
+      min-width: 0; width: max-content;
+      transform-origin: left top;
+    }
     @media (max-width: 640px) {
       .math-display { margin: 18px 0; }
       .math-display.has-tag { gap: 8px; }
@@ -1103,7 +1128,10 @@
       window.scrollTo(0, 0);
       if (post) {
         post.querySelectorAll('.pdf-view').forEach(showPdf);   // 開いた記事の PDF だけ読み込む
-        if (katexReady) typesetContainer(post);                // 開いた記事の数式だけ組版する
+        if (katexReady) {
+          typesetContainer(post);                              // 開いた記事の数式だけ組版する
+          fitMathContainer(post);                              // 画面幅に合わせて長い数式を自動フィット
+        }
       }
       buildToc(post);
       updateTexStatus(post);
@@ -1137,7 +1165,16 @@
       if (siteNavEl) siteNavEl.classList.toggle('scrolled', window.scrollY > 24);
     }
     window.addEventListener('scroll', () => { updateNavScroll(); scheduleReadProgress(); hideEqPreview(); }, { passive: true });
-    window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); }, { passive: true });
+    let mathResizeRaf = 0;
+    function scheduleFitActiveMath() {
+      if (mathResizeRaf) return;
+      mathResizeRaf = requestAnimationFrame(() => {
+        mathResizeRaf = 0;
+        const activePost = document.querySelector('.post.active');
+        if (activePost) fitMathContainer(activePost);
+      });
+    }
+    window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); scheduleFitActiveMath(); }, { passive: true });
     updateNavScroll();
 
     // ---------- 記事を articles/ から読み込む ----------
@@ -1519,6 +1556,7 @@
       if (unit.anim) unit.anim.cancel();
       unit.open = true;
       unit.classList.toggle('closing', !opening);
+      if (opening) fitMathContainer(body);
       const to = opening ? body.scrollHeight : 0;
       body.style.overflow = 'hidden';
       const pad = getComputedStyle(body).paddingBottom;   // 下の余白も 0 まで縮めないと、最後に少し跳ねる
@@ -1559,17 +1597,21 @@
         try {
           katex.render(tex, el, { displayMode: display, throwOnError: true });
           if (display) {
-            const tag = el.querySelector(':scope > .katex-display > .katex > .katex-html > .tag');
-            if (tag) {
-              const kd = el.firstElementChild;
+            const kd = el.firstElementChild;
+            if (kd) {
+              const tag = kd.querySelector(':scope > .katex > .katex-html > .tag');
               const eqWrap = document.createElement('div');
               eqWrap.className = 'math-scroll';
               eqWrap.appendChild(kd);
-              const tagWrap = document.createElement('span');
-              tagWrap.className = 'math-tag katex';
-              tagWrap.appendChild(tag);
-              el.classList.add('has-tag');
-              el.append(eqWrap, tagWrap);
+              if (tag) {
+                const tagWrap = document.createElement('span');
+                tagWrap.className = 'math-tag katex';
+                tagWrap.appendChild(tag);
+                el.classList.add('has-tag');
+                el.append(eqWrap, tagWrap);
+              } else {
+                el.append(eqWrap);
+              }
             }
           }
           ok++;
@@ -1582,12 +1624,60 @@
       }
       root.querySelectorAll('.tex-inline').forEach(el => render(el, false));
       root.querySelectorAll('.math-display').forEach(el => render(el, true));
+      fitMathContainer(root);
       texStats.set(root, { ok, total });
       if (root.classList && root.classList.contains('post')) {
         updateTexStatus(root);
         setupEqRefs(root);
         updateReadProgress();
       }
+    }
+
+    // ---------- 長いディスプレイ数式を画面幅に自動フィット（横スクロール無しで一覧表示） ----------
+    function fitMathDisplay(el) {
+      const scroll = el.querySelector(':scope > .math-scroll');
+      const kd = scroll && scroll.querySelector(':scope > .katex-display');
+      if (!kd) return;
+      el.classList.remove('is-fitted', 'tag-stacked');
+      kd.style.transform = '';
+      kd.style.marginLeft = '';
+      scroll.style.height = '';
+      const totalW = el.clientWidth;
+      if (totalW <= 0) return;
+
+      const eqEl = kd.querySelector('.katex') || kd;
+      const eqW = eqEl.getBoundingClientRect().width;
+      if (eqW <= 0) return;
+
+      let availW = scroll.clientWidth;
+      if (eqW <= availW + 0.5) return;
+
+      // 狭い画面で式番号がある場合、式番号を右下に退避させて横幅を最大化
+      if (el.classList.contains('has-tag') && window.innerWidth <= 640) {
+        el.classList.add('tag-stacked');
+        availW = scroll.clientWidth;
+        if (eqW <= availW + 0.5) return;
+      }
+
+      const scale = Math.max(0.28, (availW - 2) / eqW);
+      const naturalH = kd.offsetHeight;
+      el.classList.add('is-fitted');
+      kd.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      const slack = Math.max(0, availW - eqW * scale);
+      if (slack > 0.5) kd.style.marginLeft = (slack / 2).toFixed(2) + 'px';
+      if (naturalH > 0) scroll.style.height = Math.ceil(naturalH * scale) + 'px';
+    }
+    function fitMathContainer(root) {
+      if (!root) return;
+      root.querySelectorAll('.math-display').forEach(fitMathDisplay);
+    }
+    // <details> が開いたとき（prefers-reduced-motion や式参照ジャンプ時）にも再フィット
+    document.addEventListener('toggle', e => {
+      const det = e.target;
+      if (det && det.tagName === 'DETAILS' && det.open) fitMathContainer(det);
+    }, true);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => scheduleFitActiveMath());
     }
 
     // ---------- 数式番号（\tag{...}）の相互参照・ジャンプ・ホバープレビュー ----------
@@ -1705,10 +1795,25 @@
       eqPreviewAnchor = ref;
       eqPreviewTouch = touch;
       if (touch) ref.classList.add('is-pressing');
-      eqPreviewEl.replaceChildren(kd.cloneNode(true));
+      const clone = kd.cloneNode(true);
+      clone.style.transform = '';
+      clone.style.marginLeft = '';
+      const inner = document.createElement('div');
+      inner.className = 'eq-preview-inner';
+      inner.appendChild(clone);
+      eqPreviewEl.replaceChildren(inner);
       eqPreviewEl.hidden = false;
       eqPreviewEl.classList.remove('show');
       eqPreviewEl.classList.toggle('is-touch', touch);
+      const eqEl = clone.querySelector('.katex') || clone;
+      const eqW = eqEl.getBoundingClientRect().width;
+      const availW = inner.clientWidth;
+      if (availW > 0 && eqW > availW + 0.5) {
+        const scale = Math.max(0.28, (availW - 2) / eqW);
+        const naturalH = clone.offsetHeight;
+        clone.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        if (naturalH > 0) inner.style.height = Math.ceil(naturalH * scale) + 'px';
+      }
       const r = ref.getBoundingClientRect();
       const pw = eqPreviewEl.offsetWidth;
       const ph = eqPreviewEl.offsetHeight;
