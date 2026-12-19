@@ -564,19 +564,19 @@
     .acad-block > p:last-child,
     .thm > p:last-child,
     .def > p:last-child,
+    .prob > p:last-child,
+    .problem > p:last-child,
     .note > p:last-child,
     .proof-body > p:last-child { margin-bottom: 0; }
 
-    /* 定理・定義・注意ボックス（短縮記法：.thm / .def / .note） */
+    /* 定理・注意ボックス（短縮記法：.thm / .note） */
     .thm,
-    .def,
     .note {
       margin: 28px 0; padding: 14px 0 16px;
       border-top: 1.5px solid var(--accent-lime);
       border-bottom: 1px solid var(--border-hairline);
       background: transparent;
     }
-    .def { border-top-color: var(--accent-magenta); }
     .note { border-top-color: var(--accent-purple); }
     .box-head {
       display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px;
@@ -590,9 +590,43 @@
       padding: 1px 6px; border-radius: var(--radius);
       font-variant-numeric: tabular-nums;
     }
-    .def .box-label { background: var(--accent-magenta-bg); color: var(--accent-magenta); }
     .note .box-label { background: var(--accent-purple-bg); color: var(--accent-purple); }
     .box-title { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+
+    /* 定義・問題環境（Lecture の problem 環境を改良したランイン形式） */
+    .def,
+    .prob,
+    .problem {
+      margin: 26px 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .def .math-display,
+    .prob .math-display,
+    .problem .math-display {
+      margin: 16px 0;
+    }
+    .runin-head {
+      display: inline;
+      margin-right: 0.7em;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .runin-head.is-block {
+      display: block;
+      margin-right: 0;
+      margin-bottom: 6px;
+    }
+    .runin-label {
+      color: var(--accent-purple);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .runin-title {
+      color: var(--ink);
+      font-weight: 600;
+    }
 
     /* 折りたたみ可能な証明ブロック（details.proof） */
     details.proof {
@@ -1605,14 +1639,14 @@
       openReader(a.getAttribute('href'), (a.querySelector('.res-name') || a).textContent.trim());
     });
 
-    // ---------- 学術ボックス（.thm / .def / .note）と折りたたみ証明（details.proof）の整形 ----------
+    // ---------- 学術ボックス（.thm / .note）・ランイン環境（.def / .prob）・折りたたみ証明（details.proof）の整形 ----------
     const QED_HTML = '<span class="qed-mark" aria-label="Q.E.D."><svg class="qed-svg" viewBox="0 0 12 13" aria-hidden="true"><polygon points="6,1 11,3.75 11,9.25 6,12 1,9.25 1,3.75"/></svg></span>';
     function enhanceAcademicBlocks(body) {
-      const defaults = { thm: '定理', def: '定義', note: '補足' };
-      body.querySelectorAll('.thm, .def, .note').forEach(box => {
+      const boxDefaults = { thm: '定理', note: '補足' };
+      body.querySelectorAll('.thm, .note').forEach(box => {
         if (box.querySelector(':scope > .box-head, :scope > .box-label')) return;
-        const kind = box.classList.contains('def') ? 'def' : (box.classList.contains('note') ? 'note' : 'thm');
-        const label = box.dataset.label || defaults[kind];
+        const kind = box.classList.contains('note') ? 'note' : 'thm';
+        const label = box.dataset.label || boxDefaults[kind];
         const title = box.dataset.title || '';
         const head = document.createElement('div');
         head.className = 'box-head';
@@ -1627,6 +1661,39 @@
           head.appendChild(titleEl);
         }
         box.prepend(head);
+      });
+      body.querySelectorAll('.def, .prob, .problem').forEach(box => {
+        if (box.querySelector('.runin-head')) return;
+        const isDef = box.classList.contains('def');
+        const rawLabel = (box.dataset.label || (isDef ? '定義' : '問題')).trim();
+        const title = (box.dataset.title || '').trim();
+        const hasPeriod = /[.．。]$/.test(rawLabel);
+        const head = document.createElement('span');
+        head.className = 'runin-head';
+        const lblEl = document.createElement('span');
+        lblEl.className = 'runin-label';
+        if (title) {
+          lblEl.textContent = rawLabel.replace(/[.．。]$/, '');
+          head.appendChild(lblEl);
+          const titleEl = document.createElement('span');
+          titleEl.className = 'runin-title';
+          titleEl.textContent = '（' + title + '）';
+          head.appendChild(titleEl);
+          const dotEl = document.createElement('span');
+          dotEl.className = 'runin-label';
+          dotEl.textContent = '.';
+          head.appendChild(dotEl);
+        } else {
+          lblEl.textContent = hasPeriod ? rawLabel : (rawLabel + '.');
+          head.appendChild(lblEl);
+        }
+        const firstEl = box.firstElementChild;
+        if (firstEl && firstEl.tagName === 'P') {
+          firstEl.prepend(head);
+        } else {
+          head.classList.add('is-block');
+          box.prepend(head);
+        }
       });
       body.querySelectorAll('details.proof').forEach(det => {
         let sum = det.querySelector(':scope > summary');
