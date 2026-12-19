@@ -700,12 +700,11 @@
     .eq-ref {
       color: var(--accent-lime);
       text-decoration: none;
-      border-bottom: 1px dotted rgba(216, 245, 0, 0.55);
       border-radius: var(--radius);
       padding: 0 2px;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
-      transition: background .15s ease, border-color .15s ease;
+      transition: background .15s ease;
       -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
     }
@@ -719,7 +718,6 @@
     .eq-ref:focus-visible,
     .eq-ref.is-pressing {
       background: var(--accent-lime-bg);
-      border-bottom-color: var(--accent-lime);
       outline: none;
     }
     .eq-ref.is-pressing {
