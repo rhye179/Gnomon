@@ -73,6 +73,8 @@
     }
 
     .site-wrapper {
+      position: relative;
+      z-index: 1;
       max-width: var(--content-width);
       min-height: 100vh;
       min-height: 100dvh;
@@ -425,13 +427,104 @@
       .note-list.tab-slide-right .note-item:not([hidden]),
       .note-list.tab-slide-left .note-item:not([hidden]),
       .note-list.tab-slide-right .filter-empty:not([hidden]),
-      .note-list.tab-slide-left .filter-empty:not([hidden]) {
+      .note-list.tab-slide-left .filter-empty:not([hidden]),
+      .home-aurora .aurora-blob {
         animation: none !important;
       }
-      footer.site-footer { transition: none; }
+      footer.site-footer,
+      .home-aurora { transition: none; }
     }
 
-    /* ---------- トップ：フルブリード・オーロラ入口 ---------- */
+    /* ---------- ホーム全体：時間変化で揺らぐオーロラ背景 ---------- */
+    .home-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    body.is-home .home-aurora {
+      opacity: 1;
+      visibility: visible;
+    }
+    html[data-init-route] .home-aurora { display: none; }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(96px);
+      will-change: transform, opacity;
+    }
+    body:not(.is-home) .aurora-blob {
+      animation-play-state: paused;
+    }
+    .home-aurora .blob-1 {
+      width: 64vmax; height: 52vmax; top: -18vh; left: -12vw;
+      background: radial-gradient(circle at 42% 42%, var(--accent-lime), transparent 70%);
+      opacity: 0.34;
+      animation: auroraSway1 17s ease-in-out infinite;
+    }
+    .home-aurora .blob-2 {
+      width: 68vmax; height: 56vmax; top: -10vh; left: 22vw;
+      background: radial-gradient(circle at 50% 46%, var(--accent-magenta), transparent 68%);
+      opacity: 0.42;
+      animation: auroraSway2 23s ease-in-out infinite;
+    }
+    .home-aurora .blob-3 {
+      width: 62vmax; height: 58vmax; top: 8vh; right: -14vw;
+      background: radial-gradient(circle at 55% 45%, var(--accent-purple), transparent 68%);
+      opacity: 0.48;
+      animation: auroraSway3 19s ease-in-out infinite;
+    }
+    .home-aurora .blob-4 {
+      width: 74vmax; height: 62vmax; bottom: -22vh; left: -10vw;
+      background: radial-gradient(circle at 46% 54%, var(--accent-purple-deep), transparent 70%);
+      opacity: 0.56;
+      animation: auroraSway4 25s ease-in-out infinite;
+    }
+    .home-aurora .blob-5 {
+      width: 66vmax; height: 54vmax; bottom: -20vh; right: -8vw;
+      background: radial-gradient(circle at 52% 52%, var(--accent-magenta) 0%, var(--accent-purple) 42%, transparent 72%);
+      opacity: 0.36;
+      animation: auroraSway5 21s ease-in-out infinite;
+    }
+    .home-aurora::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(72% 68% at 50% 42%, rgba(15, 14, 20, 0.46) 0%, rgba(15, 14, 20, 0.24) 62%, rgba(15, 14, 20, 0.56) 100%),
+        linear-gradient(180deg, rgba(15, 14, 20, 0.14) 0%, rgba(15, 14, 20, 0.34) 55%, rgba(15, 14, 20, 0.52) 100%);
+    }
+    @keyframes auroraSway1 {
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg); opacity: 0.30; }
+      33%      { transform: translate3d(14%, 12%, 0) scale(1.14, 0.94) rotate(8deg); opacity: 0.42; }
+      66%      { transform: translate3d(6%, 22%, 0) scale(0.94, 1.12) rotate(-6deg); opacity: 0.28; }
+    }
+    @keyframes auroraSway2 {
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1.04, 0.96) rotate(0deg); opacity: 0.40; }
+      30%      { transform: translate3d(-12%, 14%, 0) scale(0.92, 1.14) rotate(-9deg); opacity: 0.50; }
+      65%      { transform: translate3d(10%, 6%, 0) scale(1.12, 0.94) rotate(7deg); opacity: 0.34; }
+    }
+    @keyframes auroraSway3 {
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1.04) rotate(0deg); opacity: 0.44; }
+      38%      { transform: translate3d(-14%, -8%, 0) scale(1.14, 0.92) rotate(10deg); opacity: 0.56; }
+      72%      { transform: translate3d(-6%, 16%, 0) scale(0.92, 1.12) rotate(-8deg); opacity: 0.38; }
+    }
+    @keyframes auroraSway4 {
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1, 1) rotate(0deg); opacity: 0.52; }
+      35%      { transform: translate3d(16%, -12%, 0) scale(1.16, 0.94) rotate(-7deg); opacity: 0.64; }
+      70%      { transform: translate3d(8%, -4%, 0) scale(0.96, 1.12) rotate(6deg); opacity: 0.46; }
+    }
+    @keyframes auroraSway5 {
+      0%, 100% { transform: translate3d(0%, 0%, 0) scale(1.02, 0.98) rotate(0deg); opacity: 0.32; }
+      34%      { transform: translate3d(-15%, -14%, 0) scale(1.14, 1.06) rotate(9deg); opacity: 0.44; }
+      68%      { transform: translate3d(-4%, -22%, 0) scale(0.92, 1.12) rotate(-7deg); opacity: 0.28; }
+    }
+
+    /* ---------- トップ：ヒーロー ---------- */
     .hero {
       position: relative;
       width: 100vw;
@@ -441,64 +534,12 @@
       padding: 96px 0 44px;
       margin-bottom: 24px;
       text-align: center;
-      overflow: hidden;
-      isolation: isolate;
     }
     .hero-inner {
       width: 100%;
       max-width: 1100px;
       margin: 0 auto;
       padding: 0 28px;
-    }
-    .hero-aurora {
-      position: absolute;
-      inset: -120px -10% 0 -10%;
-      z-index: -1;
-      pointer-events: none;
-    }
-    .aurora-blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(88px);
-    }
-    .hero-aurora .blob-1 {
-      width: 56vw; height: 420px; top: -120px; left: -6%;
-      background: radial-gradient(circle at 40% 40%, var(--accent-lime), transparent 72%);
-      opacity: 0.38;
-      animation: driftA 18s ease-in-out infinite alternate;
-    }
-    .hero-aurora .blob-2 {
-      width: 56vw; height: 440px; top: -85px; left: 24%;
-      background: radial-gradient(circle at 50% 45%, var(--accent-magenta), transparent 70%);
-      opacity: 0.48;
-      animation: driftB 22s ease-in-out infinite alternate;
-    }
-    .hero-aurora .blob-3 {
-      width: 52vw; height: 460px; top: -55px; right: -8%;
-      background: radial-gradient(circle at 55% 40%, var(--accent-purple), transparent 70%);
-      opacity: 0.56;
-      animation: driftA 20s ease-in-out infinite alternate-reverse;
-    }
-    .hero-aurora .blob-4 {
-      width: 62vw; height: 340px; top: 40px; left: 18%;
-      background: radial-gradient(circle at 50% 50%, var(--accent-purple-deep), transparent 72%);
-      opacity: 0.48;
-    }
-    .hero-aurora::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(64% 72% at 50% 62%, rgba(15, 14, 20, 0.88) 0%, rgba(15, 14, 20, 0.48) 56%, transparent 100%),
-        linear-gradient(180deg, rgba(15, 14, 20, 0.08) 0%, rgba(15, 14, 20, 0.44) 60%, var(--bg-paper) 98%);
-    }
-    @keyframes driftA {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(3%, 4%, 0) scale(1.06); }
-    }
-    @keyframes driftB {
-      0% { transform: translate3d(0, 0, 0) scale(1.04); }
-      100% { transform: translate3d(-4%, 2%, 0) scale(0.96); }
     }
     .hero-fractal-wrap {
       max-width: 720px;
@@ -518,6 +559,7 @@
       .nav-links button { font-size: 12.5px; }
       .hero { padding: 72px 0 28px; margin-bottom: 16px; }
       .hero-inner { padding: 0 20px; }
+      .aurora-blob { filter: blur(72px); }
     }
 
     /* 黄金比で縮んでいく六角形の罫線（ノーモン＝相似に育つ図形） */
@@ -555,6 +597,7 @@
       transition: background-color 0.12s ease;
     }
     .note-item:hover { background-color: var(--surface-subtle); }
+    body.is-home .note-item:hover { background-color: rgba(24, 22, 36, 0.52); }
     .note-item[hidden] { display: none; }
     .note-item:hover .note-item-title { color: var(--accent-lime); }
     .thumb svg { display: block; width: 72px; height: 72px; }
@@ -1242,6 +1285,13 @@
   </script>
 </head>
 <body class="is-home">
+  <div class="home-aurora" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+    <div class="aurora-blob blob-4"></div>
+    <div class="aurora-blob blob-5"></div>
+  </div>
   <div class="noise-overlay" aria-hidden="true"></div>
   <div class="read-progress" aria-hidden="true"><div class="read-progress-bar" id="readProgressBar"></div></div>
 
@@ -1277,13 +1327,6 @@
     <!-- ===================== 1. トップ ===================== -->
     <main id="page-home" class="page-view active">
       <section class="hero">
-        <div class="hero-aurora" aria-hidden="true">
-          <div class="aurora-blob blob-1"></div>
-          <div class="aurora-blob blob-2"></div>
-          <div class="aurora-blob blob-3"></div>
-          <div class="aurora-blob blob-4"></div>
-        </div>
-
         <div class="hero-inner">
           <figure class="hero-fractal-wrap">
             <svg id="hero" role="img" aria-label="Gnomon"></svg>
