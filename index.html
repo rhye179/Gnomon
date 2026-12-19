@@ -70,6 +70,9 @@
     body.is-home .site-wrapper {
       padding-top: 0;
     }
+    body.is-article .site-wrapper {
+      padding-top: 76px;
+    }
 
     /* オーロラの階調を滑らかに保つ微細なノイズ */
     .noise-overlay {
@@ -115,12 +118,14 @@
       transition: background 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
     }
     header.site-nav.scrolled,
-    body:not(.is-home) header.site-nav {
+    body:not(.is-home) header.site-nav,
+    html[data-init-route] header.site-nav {
       background: rgba(15, 14, 20, 0.76);
       backdrop-filter: blur(18px) saturate(145%);
       -webkit-backdrop-filter: blur(18px) saturate(145%);
       border-bottom-color: var(--border-hairline);
     }
+    html[data-init-route] header.site-nav { transition: none; }
     .nav-inner {
       width: 100%;
       max-width: 1100px;
@@ -168,9 +173,17 @@
     }
     .nav-links button:hover { color: var(--ink); }
     .nav-links button.active { color: var(--accent-lime); font-weight: 500; }
+    html[data-init-route] .nav-links button.active { color: inherit; font-weight: inherit; }
+    html[data-init-nav="notes"] .nav-links button[data-nav="notes"],
+    html[data-init-nav="guide"] .nav-links button[data-nav="guide"] {
+      color: var(--accent-lime);
+      font-weight: 500;
+    }
 
     .page-view { display: none; }
     .page-view.active { display: block; }
+    html[data-init-route] #page-home { display: none; }
+    html[data-init-route] .site-wrapper { visibility: hidden; }
 
     /* ---------- トップ：フルブリード・オーロラ入口 ---------- */
     .hero {
@@ -276,6 +289,7 @@
     @media (max-width: 680px) {
       .site-wrapper { padding: 84px 20px 64px; }
       body.is-home .site-wrapper { padding-top: 0; }
+      body.is-article .site-wrapper { padding-top: 68px; }
       header.site-nav { padding: 12px 0; }
       .nav-inner { padding: 0 20px; gap: 12px; }
       .nav-links { gap: 16px; font-size: 12.5px; }
@@ -407,10 +421,10 @@
       }
       .article-sidebar {
         position: sticky;
-        top: 84px;
-        max-height: calc(100vh - 104px);
+        top: 74px;
+        max-height: calc(100vh - 94px);
         overflow-y: auto;
-        padding-top: 6px;
+        padding-top: 2px;
         font-size: 12px;
         line-height: 1.55;
       }
@@ -882,6 +896,15 @@
     }
     .empty-note { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; padding: 24px 0; }
   </style>
+  <script>
+    (function () {
+      var h = location.hash.slice(1);
+      if (h && h !== 'home') {
+        document.documentElement.dataset.initRoute = h === 'articles' ? 'notes' : 'article';
+        document.documentElement.dataset.initNav = h === 'guide' ? 'guide' : 'notes';
+      }
+    })();
+  </script>
 </head>
 <body class="is-home">
   <div class="noise-overlay" aria-hidden="true"></div>
@@ -1060,6 +1083,8 @@
     }
 
     function route() {
+      delete document.documentElement.dataset.initRoute;
+      delete document.documentElement.dataset.initNav;
       const name = location.hash.slice(1) || 'home';
       const post = posts.find(p => p.id === name);
       const page = post ? 'article' : (name === 'articles' ? 'notes' : 'home');
