@@ -2,7 +2,9 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0e14" />
+  <meta name="color-scheme" content="dark" />
   <title>Gnomon</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,7 +50,13 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+      background: var(--bg-paper);
+      color-scheme: dark;
+      min-height: 100%;
+    }
 
     body {
       background: var(--bg-paper);
@@ -60,12 +68,18 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
       container-type: inline-size;
+      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .site-wrapper {
       max-width: var(--content-width);
+      min-height: 100vh;
+      min-height: 100dvh;
       margin: 0 auto;
-      padding: 96px 24px 72px;
+      padding: 96px 24px calc(72px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
     }
     body.is-home .site-wrapper {
       padding-top: 0;
@@ -287,7 +301,7 @@
       transform: translateY(-1px);
     }
     @media (max-width: 680px) {
-      .site-wrapper { padding: 84px 20px 64px; }
+      .site-wrapper { padding: 84px 20px calc(64px + env(safe-area-inset-bottom, 0px)); }
       body.is-home .site-wrapper { padding-top: 0; }
       body.is-article .site-wrapper { padding-top: 68px; }
       header.site-nav { padding: 12px 0; }
@@ -754,7 +768,7 @@
     }
 
     /* ---------- フッター ---------- */
-    footer.site-footer { margin-top: 72px; }
+    footer.site-footer { margin-top: auto; padding-top: 72px; }
     footer.site-footer .hex-rule { margin: 0 0 16px; }
     .colophon {
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px;
