@@ -440,7 +440,7 @@
       margin-left: calc(50% - 50vw);
       width: 100cqw;
       margin-left: calc(50% - 50cqw);
-      padding: 96px 0 44px;
+      padding: 96px 0 24px;
       margin-bottom: 24px;
       text-align: center;
     }
@@ -466,7 +466,7 @@
       .nav-cat-btn { font-size: 13px; padding: 11px 2px 10px; }
       .nav-links { gap: 16px; font-size: 12.5px; }
       .nav-links button { font-size: 12.5px; }
-      .hero { padding: 72px 0 28px; margin-bottom: 16px; }
+      .hero { padding: 72px 0 20px; margin-bottom: 16px; }
       .hero-inner { padding: 0 20px; }
     }
 
@@ -480,6 +480,37 @@
     .intro-heading { font-size: 26px; font-weight: 700; line-height: 1.45; margin-bottom: 14px; letter-spacing: -0.01em; }
     .intro-bio { color: var(--text-secondary); max-width: 620px; }
     .intro-section { margin-bottom: 60px; }
+    .hero .intro-bio {
+      margin: 20px auto 0;
+      font-size: 15px;
+      line-height: 1.9;
+      text-wrap: balance;
+    }
+    #homeFields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 10px;
+      margin: 16px 0 40px;
+    }
+    #homeFields button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 0 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    #homeFields button::after { content: '→'; color: var(--accent-lime); }
+    #homeFields button:is(:hover, :focus-visible) {
+      background: var(--accent-purple-bg);
+      border-color: var(--accent-purple);
+    }
 
     /* ---------- セクション見出し ---------- */
     .section-header {
@@ -1255,7 +1286,15 @@
           <figure class="hero-fractal-wrap">
             <svg id="hero" role="img" aria-label="Gnomon"></svg>
           </figure>
+          <p class="intro-bio">ここは筆者の備忘録です。<br>日々の学びや、ふと気になって調べたことを、あとで読み返せるように書き留めています。</p>
         </div>
+      </section>
+
+      <section>
+        <div class="section-header">
+          <h2 class="section-title">分野から探す</h2>
+        </div>
+        <div id="homeFields"></div>
       </section>
 
       <section>
@@ -1797,6 +1836,11 @@
       document.querySelectorAll('#navCatList .nav-cat-btn').forEach(btn => {
         if (btn.dataset.bound) return;
         btn.dataset.bound = '1';
+        const shortcut = document.createElement('button');
+        shortcut.type = 'button';
+        shortcut.textContent = btn.textContent;
+        shortcut.addEventListener('click', () => btn.click());
+        document.getElementById('homeFields').append(shortcut);
         btn.addEventListener('click', () => {
           const f = btn.dataset.field;
           if (document.body.classList.contains('is-notes')) {
