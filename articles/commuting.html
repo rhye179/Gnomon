@@ -1,25 +1,31 @@
 <section class="post" data-letter="Q" data-date="2026-12-20" data-field="quant" data-tag="量子力学">
   <h1 class="post-title">可換な演算子と同時固有状態</h1>
-  <p class="post-abstract">二つの演算子が可換で、一方に縮退がなければ、その各固有状態はもう一方の固有状態でもある。固有値方程式からこれを示す。</p>
+  <p class="post-abstract">二つの演算子が可換で、一方に縮退がないとき、その固有状態がもう一方の固有状態にもなることを示す。</p>
   <div class="post-body">
-    <p>二つの線形演算子 <span class="tex-inline" data-tex="\hat A"></span> と <span class="tex-inline" data-tex="\hat B"></span> は可換であるとする。</p>
-    <div class="math-display" data-tex="[\hat A,\hat B]=\hat A\hat B-\hat B\hat A=0"></div>
-    <p><span class="tex-inline" data-tex="\hat A"></span> は縮退をもたないとし、固有値 <span class="tex-inline" data-tex="a_i"></span> に属する固有状態を <span class="tex-inline" data-tex="|\psi_i\rangle"></span> とする。</p>
-    <div class="math-display" data-tex="\hat A|\psi_i\rangle=a_i|\psi_i\rangle"></div>
-    <p>この式の両辺に左から <span class="tex-inline" data-tex="\hat B"></span> を作用させると、</p>
-    <div class="math-display" data-tex="\hat B\hat A|\psi_i\rangle=\hat B(a_i|\psi_i\rangle)"></div>
-    <p>左辺は、<span class="tex-inline" data-tex="\hat A"></span> と <span class="tex-inline" data-tex="\hat B"></span> が可換であるから、</p>
-    <div class="math-display" data-tex="\hat B\hat A|\psi_i\rangle=\hat A\hat B|\psi_i\rangle"></div>
-    <p>一方、右辺は、<span class="tex-inline" data-tex="a_i"></span> がスカラーであり、<span class="tex-inline" data-tex="\hat B"></span> が線形であるから、</p>
-    <div class="math-display" data-tex="\hat B(a_i|\psi_i\rangle)=a_i\hat B|\psi_i\rangle"></div>
-    <p>よって、</p>
-    <div class="math-display" data-tex="\hat A\bigl(\hat B|\psi_i\rangle\bigr)=a_i\bigl(\hat B|\psi_i\rangle\bigr)"></div>
-    <p>すなわち、<span class="tex-inline" data-tex="\hat B|\psi_i\rangle"></span> は、もとの <span class="tex-inline" data-tex="|\psi_i\rangle"></span> と同じく、<span class="tex-inline" data-tex="\hat A"></span> の固有値 <span class="tex-inline" data-tex="a_i"></span> に属する固有空間に入る。</p>
-    <p><strong>ここで初めて、<span class="tex-inline" data-tex="a_i"></span> が縮退していないことを使う。</strong>この固有空間は一次元なので、その中のベクトルはすべて <span class="tex-inline" data-tex="|\psi_i\rangle"></span> の定数倍である。したがって、ある数 <span class="tex-inline" data-tex="b_i"></span> を用いて、</p>
-    <div class="math-display" data-tex="\hat B|\psi_i\rangle=b_i|\psi_i\rangle"></div>
-    <p>と書ける。零ベクトルもこの固有空間に含まれるので、<span class="tex-inline" data-tex="\hat B|\psi_i\rangle=0"></span> のときは <span class="tex-inline" data-tex="b_i=0"></span> とすればよい。</p>
-    <p>以上より、同じ <span class="tex-inline" data-tex="|\psi_i\rangle"></span> について、</p>
-    <div class="math-display" data-tex="\begin{aligned}\hat A|\psi_i\rangle&amp;=a_i|\psi_i\rangle\\ \hat B|\psi_i\rangle&amp;=b_i|\psi_i\rangle\end{aligned}"></div>
-    <p>が成り立つ。よって、<span class="tex-inline" data-tex="\hat A"></span> の各固有状態 <span class="tex-inline" data-tex="|\psi_i\rangle"></span> は、<span class="tex-inline" data-tex="\hat A"></span> と <span class="tex-inline" data-tex="\hat B"></span> の<strong>同時固有状態</strong>である。</p>
+    <div class="prob" data-label="問題">
+      <p>二つの線形演算子 <span class="tex-inline" data-tex="\hat A,\hat B"></span> と状態 <span class="tex-inline" data-tex="|\psi_i\rangle"></span> が次の関係を満たしている。</p>
+      <div class="math-display" data-tex="[\hat A,\hat B]=0,\qquad \hat A|\psi_i\rangle=a_i|\psi_i\rangle"></div>
+      <p><span class="tex-inline" data-tex="\hat A"></span> に縮退がないとき、<span class="tex-inline" data-tex="|\psi_i\rangle"></span> が <span class="tex-inline" data-tex="\hat A"></span> と <span class="tex-inline" data-tex="\hat B"></span> の同時固有状態であることを示せ。</p>
+    </div>
+    <details class="proof">
+      <summary>解答</summary>
+      <p>固有値方程式</p>
+      <div class="math-display" data-tex="\hat A|\psi_i\rangle=a_i|\psi_i\rangle"></div>
+      <p>の両辺に左から <span class="tex-inline" data-tex="\hat B"></span> を作用させると、</p>
+      <div class="math-display" data-tex="\hat B\hat A|\psi_i\rangle=\hat B(a_i|\psi_i\rangle)"></div>
+      <p>左辺は、<span class="tex-inline" data-tex="\hat A"></span> と <span class="tex-inline" data-tex="\hat B"></span> が可換であるから、</p>
+      <div class="math-display" data-tex="\hat B\hat A|\psi_i\rangle=\hat A\hat B|\psi_i\rangle"></div>
+      <p>一方、右辺は、<span class="tex-inline" data-tex="a_i"></span> がスカラーであり、<span class="tex-inline" data-tex="\hat B"></span> が線形であるから、</p>
+      <div class="math-display" data-tex="\hat B(a_i|\psi_i\rangle)=a_i\hat B|\psi_i\rangle"></div>
+      <p>よって、</p>
+      <div class="math-display" data-tex="\hat A\bigl(\hat B|\psi_i\rangle\bigr)=a_i\bigl(\hat B|\psi_i\rangle\bigr)"></div>
+      <p>すなわち、<span class="tex-inline" data-tex="\hat B|\psi_i\rangle"></span> は、もとの <span class="tex-inline" data-tex="|\psi_i\rangle"></span> と同じく、<span class="tex-inline" data-tex="\hat A"></span> の固有値 <span class="tex-inline" data-tex="a_i"></span> に属する固有空間に入る。</p>
+      <p>仮定より <span class="tex-inline" data-tex="\hat A"></span> は縮退していないから、この固有空間は一次元である。したがって、<span class="tex-inline" data-tex="\hat B|\psi_i\rangle"></span> は <span class="tex-inline" data-tex="|\psi_i\rangle"></span> の定数倍であり、ある数 <span class="tex-inline" data-tex="b_i"></span> を用いて、</p>
+      <div class="math-display" data-tex="\hat B|\psi_i\rangle=b_i|\psi_i\rangle"></div>
+      <p>と書ける。零ベクトルもこの固有空間に含まれるので、<span class="tex-inline" data-tex="\hat B|\psi_i\rangle=0"></span> のときは <span class="tex-inline" data-tex="b_i=0"></span> とすればよい。</p>
+      <p>以上より、同じ <span class="tex-inline" data-tex="|\psi_i\rangle"></span> について、</p>
+      <div class="math-display" data-tex="\begin{aligned}\hat A|\psi_i\rangle&amp;=a_i|\psi_i\rangle\\ \hat B|\psi_i\rangle&amp;=b_i|\psi_i\rangle\end{aligned}"></div>
+      <p>が成り立つ。よって、<span class="tex-inline" data-tex="\hat A"></span> の各固有状態 <span class="tex-inline" data-tex="|\psi_i\rangle"></span> は、<span class="tex-inline" data-tex="\hat A"></span> と <span class="tex-inline" data-tex="\hat B"></span> の<strong>同時固有状態</strong>である。</p>
+    </details>
   </div>
 </section>
