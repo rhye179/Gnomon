@@ -19,7 +19,7 @@
       <li><code>pdfs/</code> … 記事に載せる PDF を置くフォルダ</li>
     </ul>
     <p>
-      ホームと記事一覧には <code>articles/catalog.html</code> のタイトルだけを表示します。説明文は不要です。本文は記事を開いたときだけ読み込みます。
+      ホームと記事一覧には <code>articles/catalog.html</code> の情報を使って、タイトル、日付、六角形の記号を表示します。PDF 付きの記事には「PDF」の印も付きます。説明文は不要です。本文は記事を開いたときだけ読み込みます。
     </p>
 
     <h2><span class="num-box"><svg class="hexmark" data-text="2" data-top="20" data-detail="5" aria-label="2"></svg></span>記事を書く</h2>
@@ -40,7 +40,7 @@
 &lt;/section&gt;</code></pre>
     <ul>
       <li>ファイル名 … 記事のアドレス。<code>canonical-ensemble.html</code> なら <code>…/#canonical-ensemble</code> で直接開ける。英小文字・数字・ハイフンだけを使う</li>
-      <li><code>data-letter</code> … 記事見出しで六角形に組まれる文字。省略するとファイル名の頭文字になる</li>
+      <li><code>data-letter</code> … 一覧と記事見出しで六角形に組まれる文字。省略するとファイル名の頭文字になる</li>
       <li><code>data-date</code> … 日付。日付が入っている記事だけが、トップの「RECENT ARTICLES」に新しい順で3件まで出る</li>
       <li><code>data-field</code> … 絞り込みボタン用の分野。<code>stat</code>・<code>quant</code>・<code>mech</code>・<code>math</code>・<code>guide</code> のどれか</li>
       <li><code>data-tag</code> … 日付の横に出る分野名</li>
