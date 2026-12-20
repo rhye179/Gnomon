@@ -1249,7 +1249,14 @@
     }
     html.printing .article-shell { display: block; }
     html.printing .article-sidebar { display: none; }
-    html.crop-print body.is-article .site-wrapper { width: 660px; }
+    html.crop-print body.is-article .site-wrapper { width: var(--content-width); }
+    html.crop-print .post.active p {
+      line-break: strict;
+      text-align: justify;
+      text-justify: inter-character;
+      text-wrap: pretty;
+    }
+    html.crop-print .post.active p .katex { text-justify: none; }
     html.crop-print .post.active { display: flow-root; }
     html.crop-print .post.active > :first-child { margin-top: 0; }
     html.crop-print .post.active > :last-child { margin-bottom: 0; }
@@ -1399,9 +1406,9 @@
       <strong id="printTitle">印刷・PDF保存</strong>
       <p>PDFにするには次の画面で「PDFに保存」を選択してください。画面の配色を保つには「背景のグラフィック」をオンにしてください。</p>
       <p><label><input type="checkbox" name="expand"> 解答・証明などをすべて開いて印刷</label></p>
-      <p id="cropOption"><label><input type="checkbox" name="crop" checked> 記事の長さに合わせる（PDF用）</label><br>オフにすると A4 で改ページします。</p>
+      <p id="cropOption"><label><input type="checkbox" name="crop" checked> 記事だけを余白なしで保存</label><br>オフにすると A4 で改ページします。</p>
+      <button value="dark">記事の配色</button>
       <button value="paper">白背景</button>
-      <button value="dark">画面の配色</button>
       <button value="cancel">閉じる</button>
     </form>
   </dialog>
@@ -2449,12 +2456,14 @@
         !document.querySelector('.post.active details:not([open])');
       printOptions.showModal();
     };
-    printOptions.onclose = () => {
+    printOptions.onclose = async () => {
       const mode = printOptions.returnValue;
       if (mode !== 'paper' && mode !== 'dark') {
         printOptions.returnValue = '';
         return;
       }
+      // フォントの置き換えで改行位置や数式の幅が変わるのを防ぐ。
+      await document.fonts.ready;
       printRoot.classList.toggle('dark-print', mode === 'dark');
       window.print();
     };
@@ -2473,9 +2482,10 @@
       fitMathContainer(document.querySelector('.page-view.active'));
       if (crop) {
         // PDF の一般的な上限（200インチ）を超える長文は分割する。
-        const height = Math.min(19000, Math.ceil(post.getBoundingClientRect().height) + 18);
+        const bounds = post.getBoundingClientRect();
+        const height = Math.min(19000, Math.ceil(bounds.height));
         document.getElementById('printSize').textContent =
-          `@page { size: 684px ${height}px; margin: 8px 12px; }`;
+          `@page { size: ${bounds.width}px ${height}px; margin: 0; }`;
       }
     });
     window.addEventListener('afterprint', () => {
