@@ -543,6 +543,27 @@
     /* ---------- 記事（660px + 広幅時 1180px〜 左スティッキーサイドバー & 右Tufte傍注） ---------- */
     .article-shell { position: relative; }
     .article-toc { display: none; }
+    .toc-toggle { display: none; }
+    @media (width < 1180px) {
+      .article-toc.has-items { display: block; margin-bottom: 20px; font-size: 14px; }
+      .toc-title, .toc-toggle[aria-expanded="false"] + .toc-list { display: none; }
+      .toc-toggle {
+        display: block; background: none; border: none; padding: 10px 0;
+        font: inherit; color: var(--text-muted); cursor: pointer;
+      }
+      .toc-toggle::after { content: ' ＋'; }
+      .toc-toggle[aria-expanded="true"]::after { content: ' −'; }
+      .toc-list a { padding: 5px 0; overflow-wrap: anywhere; }
+    }
+    .post-nav {
+      display: flex; gap: 20px; margin-top: 40px; padding-top: 16px;
+      border-top: 1px solid var(--border-hairline); font-size: 14px;
+    }
+    .post-nav:empty { display: none; }
+    .post-nav a { max-width: 48%; overflow-wrap: anywhere; color: var(--ink); text-decoration: none; }
+    .post-nav a:hover { text-decoration: underline; }
+    .post-nav small { display: block; color: var(--text-muted); }
+    .post-nav [rel="next"] { margin-left: auto; text-align: right; }
     @media (min-width: 1180px) {
       .article-shell {
         display: grid;
@@ -1259,11 +1280,13 @@
         <aside class="article-sidebar" id="articleSidebar" aria-label="目次">
           <nav class="article-toc" id="articleToc" aria-label="目次">
             <div class="toc-title">目次</div>
+            <button class="toc-toggle" aria-controls="tocList" aria-expanded="false">目次</button>
             <ul class="toc-list" id="tocList"></ul>
           </nav>
         </aside>
         <div class="article-main">
           <div id="posts"></div>
+          <nav class="post-nav" aria-label="前後の記事"></nav>
         </div>
       </div>
     </article>
@@ -1308,7 +1331,11 @@
     }
 
     let tocObserver = null;
+    const tocToggle = document.querySelector('.toc-toggle');
+    tocToggle.onclick = () => tocToggle.setAttribute('aria-expanded',
+      tocToggle.getAttribute('aria-expanded') !== 'true');
     function buildToc(post) {
+      tocToggle.setAttribute('aria-expanded', 'false');
       const nav = document.getElementById('articleToc');
       const list = document.getElementById('tocList');
       if (tocObserver) { tocObserver.disconnect(); tocObserver = null; }
@@ -1327,7 +1354,8 @@
         a.innerHTML = '<span class="toc-num">' + String(i + 1).padStart(2, '0') + '</span><span>' + clone.innerHTML.trim() + '</span>';
         a.addEventListener('click', e => {
           e.preventDefault();
-          h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          tocToggle.setAttribute('aria-expanded', 'false');
+          h.scrollIntoView({ behavior: reducedMotionQuery.matches ? 'instant' : 'smooth', block: 'start' });
           links.forEach(l => l.classList.toggle('active', l === a));
         });
         li.appendChild(a);
@@ -1372,6 +1400,55 @@
       });
     }
 
+    function showNeighbors(post) {
+      const nav = document.querySelector('.post-nav');
+      nav.replaceChildren();
+      const i = posts.indexOf(post);
+      for (const [item, rel, label] of [[posts[i-1], 'prev', '← 前の記事'], [posts[i+1], 'next', '次の記事 →']]) {
+        if (!item) continue;
+        const link = document.createElement('a');
+        link.href = '#' + item.id;
+        link.rel = rel;
+        const caption = document.createElement('small');
+        caption.textContent = label;
+        link.append(caption, item.querySelector('.post-title')?.textContent || item.id);
+        nav.append(link);
+      }
+    }
+
+    history.scrollRestoration = 'manual';
+    let readingKey, restoreObserver, restoreTimer, saveTimer;
+    function stopRestore() {
+      restoreObserver?.disconnect();
+      restoreObserver = null;
+      clearTimeout(restoreTimer);
+    }
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(event, stopRestore, { passive: true });
+    }
+    function saveReading() {
+      if (!readingKey || restoreObserver) return;
+      try { localStorage.setItem(readingKey, String(scrollY)); } catch {}
+    }
+    window.addEventListener('scroll', () => {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveReading, 180);
+    }, { passive: true });
+    window.addEventListener('pagehide', saveReading);
+
+    function resumeReading(post) {
+      readingKey = 'gnomon:reading:' + post.id;
+      let y;
+      try { y = Number(localStorage.getItem(readingKey)); } catch { return; }
+      if (!(y > 0)) return;
+      // 数式・フォント・遅延読み込みで高さが変わる間だけ再調整する。
+      const restore = () => window.scrollTo({ top: y, behavior: 'instant' });
+      restoreObserver = new ResizeObserver(restore);
+      restoreObserver.observe(post);
+      restoreTimer = setTimeout(stopRestore, 4000);
+      restore();
+    }
+
     function activatePost(post) {
       setupCodeCopy(post);
       post.querySelectorAll('.pdf-view').forEach(showPdf);
@@ -1379,9 +1456,17 @@
         typesetContainer(post);
         fitMathContainer(post);
       }
+      showNeighbors(post);
+      buildToc(post);
+      resumeReading(post);
     }
 
     function commitRoute(page, post, { animate = false, dir = 'forward' } = {}) {
+      saveReading();
+      stopRestore();
+      readingKey = null;
+      document.querySelector('.post-nav').replaceChildren();
+      buildToc(null);
       document.body.classList.toggle('is-home', page === 'home');
       document.body.classList.toggle('is-notes', page === 'notes');
       document.body.classList.toggle('is-article', Boolean(post));
@@ -1402,7 +1487,6 @@
         if (post.querySelector('.article-body')) activatePost(post);
         else loadPost(post);
       }
-      buildToc(post);
       const drawer = document.getElementById('navCatDrawer');
       if (siteNavEl) siteNavEl.classList.remove('cat-open');
       if (page === 'notes' || page === 'article') {
@@ -1558,7 +1642,6 @@
         setupMaterials(post);
         fontReady.then(() => renderHexes(post));
         activatePost(post);
-        buildToc(post);
         updateReadProgress();
       } catch (err) {
         if (controller.signal.aborted) return;
