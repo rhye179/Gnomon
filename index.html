@@ -645,7 +645,7 @@
       color: var(--accent-magenta); margin-right: 5px; font-variant-numeric: tabular-nums;
     }
     @media (min-width: 1180px) {
-      .sidenote {
+      html:not(.printing) .sidenote {
         float: right; clear: right;
         width: 210px; margin: 2px -242px 14px 0;
         padding: 0 0 0 12px;
@@ -665,9 +665,9 @@
       font-feature-settings: "palt" 1; text-wrap: balance; letter-spacing: -0.005em;
     }
     @media (max-width: 640px) {
-      .article-header { grid-template-columns: 1fr 76px; gap: 14px; }
-      .article-header svg { width: 76px; height: 76px; }
-      .article-title { font-size: 21px; }
+      :where(html:not(.printing)) .article-header { grid-template-columns: 1fr 76px; gap: 14px; }
+      :where(html:not(.printing)) .article-header svg { width: 76px; height: 76px; }
+      :where(html:not(.printing)) .article-title { font-size: 21px; }
     }
 
     .article-body p { margin-bottom: 20px; text-wrap: pretty; font-kerning: normal; }
@@ -958,19 +958,19 @@
       transform-origin: left top;
     }
     @media (max-width: 640px) {
-      .math-display {
+      :where(html:not(.printing)) .math-display {
         margin: 18px 0;
         grid-template-columns: 22px minmax(0, 1fr) 22px;
         column-gap: 6px;
       }
-      .math-display.has-tag {
+      :where(html:not(.printing)) .math-display.has-tag {
         grid-template-columns: 22px minmax(0, 1fr) auto;
       }
-      .math-display.has-tag.tag-stacked {
+      :where(html:not(.printing)) .math-display.has-tag.tag-stacked {
         grid-template-columns: 22px minmax(0, 1fr);
       }
-      .math-display .katex { font-size: 0.92em; }
-      .math-display.has-tag .math-tag { font-size: 0.85em; }
+      :where(html:not(.printing)) .math-display .katex { font-size: 0.92em; }
+      :where(html:not(.printing)) .math-display.has-tag .math-tag { font-size: 0.85em; }
     }
 
     /* 図枠：スイス・モノグラフ（上下罫線・塗り無し） */
@@ -1178,7 +1178,7 @@
     details.unit[open]:not(.closing) > summary::before { transform: none; }   /* .closing は閉じる途中（JS が付ける） */
     .unit-body { padding: 0 18px 6px 54px; }
     .unit-body > p { font-size: 14px; color: var(--text-secondary); line-height: 1.8; margin-bottom: 10px; }
-    @media (max-width: 640px) { .unit-body { padding: 0 16px 6px; } }
+    @media (max-width: 640px) { :where(html:not(.printing)) .unit-body { padding: 0 16px 6px; } }
     a.res {
       display: flex; align-items: center; gap: 14px; padding: 12px 0;
       border-top: 1px solid var(--border-hairline); color: var(--ink); text-decoration: none; font-size: 14.5px; line-height: 1.5;
@@ -1249,11 +1249,18 @@
     }
     html.printing .article-shell { display: block; }
     html.printing .article-sidebar { display: none; }
-    @page { size: A4; margin: 15mm; }
-    @media print {
+    html.crop-print body.is-article .site-wrapper { width: 660px; }
+    html.crop-print .post.active { display: flow-root; }
+    html.crop-print .post.active > :first-child { margin-top: 0; }
+    html.crop-print .post.active > :last-child { margin-bottom: 0; }
+    html.crop-print #posts > :not(.post.active) { display: none !important; }
+  </style>
+  <style id="printLayout" media="print">
+      @page { size: A4; margin: 15mm; }
       html, body { overflow: visible; min-height: 0; container-type: normal; }
       html { background: var(--bg-paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       html:not(.dark-print) {
+        color-scheme: light;
         --bg-paper: white; --surface-subtle: white; --surface-elevated: white;
         --ink: #15151a; --text-secondary: #303040; --text-muted: #494957;
         --border-hairline: #bbb; --accent-lime: #405700;
@@ -1277,7 +1284,8 @@
       .post table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
       pre,pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
       details,.proof-body,.code-block,pre { overflow: visible !important; height: auto !important; }
-    }
+  </style>
+  <style id="printSize">
   </style>
   <script>
     (function () {
@@ -1391,6 +1399,7 @@
       <strong id="printTitle">印刷・PDF保存</strong>
       <p>PDFにするには次の画面で「PDFに保存」を選択してください。画面の配色を保つには「背景のグラフィック」をオンにしてください。</p>
       <p><label><input type="checkbox" name="expand"> 解答・証明などをすべて開いて印刷</label></p>
+      <p id="cropOption"><label><input type="checkbox" name="crop" checked> 記事の長さに合わせる（PDF用）</label><br>オフにすると A4 で改ページします。</p>
       <button value="paper">白背景</button>
       <button value="dark">画面の配色</button>
       <button value="cancel">閉じる</button>
@@ -2435,6 +2444,7 @@
     let printState;
     document.getElementById('printPage').onclick = () => {
       printOptions.returnValue = '';
+      document.getElementById('cropOption').hidden = !document.querySelector('#page-article.active .post.active');
       printOptions.querySelector('label').parentElement.hidden =
         !document.querySelector('.post.active details:not([open])');
       printOptions.showModal();
@@ -2450,17 +2460,30 @@
     };
     window.addEventListener('beforeprint', () => {
       if (printState) return;
-      const expand = printOptions.returnValue && printOptions.querySelector('input').checked;
+      const options = printOptions.querySelector('form').elements;
+      const expand = printOptions.returnValue && options.expand.checked;
+      const post = document.querySelector('#page-article.active .post.active');
+      const crop = post && printOptions.returnValue && options.crop.checked;
       const opened = expand ? document.querySelectorAll('.post.active details:not([open])') : [];
       printState = { opened, x: scrollX, y: scrollY };
       printRoot.classList.add('printing');
+      printRoot.classList.toggle('crop-print', !!crop);
+      document.getElementById('printLayout').media = 'all';
       opened.forEach(el => el.open = true);
       fitMathContainer(document.querySelector('.page-view.active'));
+      if (crop) {
+        // PDF の一般的な上限（200インチ）を超える長文は分割する。
+        const height = Math.min(19000, Math.ceil(post.getBoundingClientRect().height) + 18);
+        document.getElementById('printSize').textContent =
+          `@page { size: 684px ${height}px; margin: 8px 12px; }`;
+      }
     });
     window.addEventListener('afterprint', () => {
       if (!printState) return;
       printState.opened.forEach(el => el.open = false);
-      printRoot.classList.remove('printing', 'dark-print');
+      document.getElementById('printSize').textContent = '';
+      document.getElementById('printLayout').media = 'print';
+      printRoot.classList.remove('printing', 'dark-print', 'crop-print');
       printOptions.returnValue = '';
       fitMathContainer(document.querySelector('.page-view.active'));
       window.scrollTo({ left: printState.x, top: printState.y, behavior: 'instant' });
@@ -2486,7 +2509,7 @@
       if (eqW <= availW + 0.5) return;
 
       // 狭い画面で式番号がある場合、式番号を右下に退避させて横幅を最大化
-      if (el.classList.contains('has-tag') && window.innerWidth <= 640) {
+      if (!printRoot.classList.contains('printing') && el.classList.contains('has-tag') && window.innerWidth <= 640) {
         el.classList.add('tag-stacked');
         availW = scroll.clientWidth;
         if (eqW <= availW + 0.5) return;
