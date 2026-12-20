@@ -1245,7 +1245,10 @@
 
     /* beforeprint でも用紙と同じ幅で数式を測る */
     html.printing .site-wrapper {
-      display: block; width: 210mm; max-width: none; padding: 0; min-height: 0;
+      display: block; box-sizing: border-box; width: 210mm; max-width: none;
+      padding: 6mm; min-height: 0;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
     }
     html.printing .article-shell { display: block; }
     html.printing .article-sidebar { display: none; }
@@ -1263,6 +1266,7 @@
   </style>
   <style id="printLayout" media="print">
       @page { size: A4 portrait; margin: 0; }
+      body.is-article { font-size: 13pt; }
       html, body { overflow: visible; min-height: 0; container-type: normal; }
       html { background: var(--bg-paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       html:not(.dark-print) {
@@ -1317,11 +1321,7 @@
         <button class="active" data-nav="home" onclick="go('home')">ホーム</button>
         <button id="navNotesBtn" data-nav="notes" onclick="onNotesNavClick()">記事一覧</button>
         <button data-nav="guide" onclick="go('guide')">ガイド</button>
-        <button id="printPage" aria-label="印刷・PDF保存" title="印刷・PDF保存">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-            <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/>
-          </svg>
-        </button>
+        <button id="printPage" title="印刷・PDF保存">印刷</button>
       </nav>
     </div>
     <div class="nav-cat-drawer" id="navCatDrawer" aria-hidden="true">
