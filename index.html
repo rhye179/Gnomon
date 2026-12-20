@@ -1227,6 +1227,56 @@
       border: 1px solid var(--accent-magenta-border); padding: 0 6px;
     }
     .empty-note { color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; padding: 24px 0; }
+    #printOptions {
+      margin: auto; width: min(360px, 92vw); padding: 24px;
+      background: var(--surface-elevated); color: var(--ink);
+      border: 1px solid var(--border-hairline); border-radius: 16px;
+      font-size: 14px; accent-color: var(--accent-lime);
+    }
+    #printOptions::backdrop { background: #0009; }
+    #printOptions p { margin: 12px 0; color: var(--text-secondary); }
+    #printOptions button { padding: 7px 10px; color: var(--ink); border: 1px solid var(--border-hairline); border-radius: 8px; }
+    #printOptions button[value="dark"] { color: var(--accent-lime); }
+    @media (max-width: 400px) {
+      .nav-links { gap: 9px; }
+      .nav-inner { padding-inline: 10px; gap: 6px; }
+    }
+
+    /* beforeprint でも用紙と同じ幅で数式を測る */
+    html.printing .site-wrapper {
+      display: block; width: 180mm; max-width: none; padding: 0; min-height: 0;
+    }
+    html.printing .article-shell { display: block; }
+    html.printing .article-sidebar { display: none; }
+    @page { size: A4; margin: 15mm; }
+    @media print {
+      html, body { overflow: visible; min-height: 0; container-type: normal; }
+      html { background: var(--bg-paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html:not(.dark-print) {
+        --bg-paper: white; --surface-subtle: white; --surface-elevated: white;
+        --ink: #15151a; --text-secondary: #303040; --text-muted: #494957;
+        --border-hairline: #bbb; --accent-lime: #405700;
+        --accent-purple: #592595; --accent-magenta: #961453;
+      }
+      html:not(.dark-print) body, html:not(.dark-print) .site-wrapper * {
+        background: transparent !important; box-shadow: none !important;
+        text-shadow: none !important; -webkit-text-fill-color: currentColor;
+      }
+      html:not(.dark-print) .figure-block svg.tikz { filter: none; }
+      html:not(.dark-print) .figure-block svg.tikz[data-theme="dark"] { filter: invert(1) hue-rotate(180deg); }
+      .site-nav, .noise-overlay, .read-progress, .article-sidebar, .post-nav,
+      .site-footer, .reader, .eq-preview, .copy-btn, .link-btn, #printOptions,
+      .page-view.is-leaving { display: none !important; }
+      * { animation: none !important; transition: none !important; }
+      .hero { padding-top: 0; width: 100%; margin-left: 0; }
+      h1,h2,h3,h4,summary,caption { break-after: avoid; }
+      p,li { orphans: 3; widows: 3; overflow-wrap: anywhere; }
+      figure,.figure-block,.math-display,tr,img { break-inside: avoid; }
+      img,figure svg { max-width: 100%; max-height: 240mm; object-fit: contain; }
+      .post table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
+      pre,pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+      details,.proof-body,.code-block,pre { overflow: visible !important; height: auto !important; }
+    }
   </style>
   <script>
     (function () {
@@ -1254,6 +1304,11 @@
         <button class="active" data-nav="home" onclick="go('home')">ホーム</button>
         <button id="navNotesBtn" data-nav="notes" onclick="onNotesNavClick()">記事一覧</button>
         <button data-nav="guide" onclick="go('guide')">ガイド</button>
+        <button id="printPage" aria-label="印刷・PDF保存" title="印刷・PDF保存">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM16 11h2"/>
+          </svg>
+        </button>
       </nav>
     </div>
     <div class="nav-cat-drawer" id="navCatDrawer" aria-hidden="true">
@@ -1330,6 +1385,16 @@
     </footer>
   </div>
 
+  <dialog id="printOptions" aria-labelledby="printTitle">
+    <form method="dialog">
+      <strong id="printTitle">印刷・PDF保存</strong>
+      <p>PDFにするには次の画面で「PDFに保存」を選択してください。画面の配色を保つには「背景のグラフィック」をオンにしてください。</p>
+      <p><label><input type="checkbox" name="expand"> 解答・証明などをすべて開いて印刷</label></p>
+      <button value="paper">白背景</button>
+      <button value="dark">画面の配色</button>
+      <button value="cancel">閉じる</button>
+    </form>
+  </dialog>
   <!-- 全画面の PDF リーダー（資料をタップすると開く） -->
   <div class="reader" id="reader" hidden>
     <div class="reader-bar">
@@ -2350,6 +2415,43 @@
     }
 
     // ---------- 長いディスプレイ数式を画面幅に自動フィット（横スクロール無しで一覧表示） ----------
+    const printOptions = document.getElementById('printOptions');
+    const printRoot = document.documentElement;
+    let printState;
+    document.getElementById('printPage').onclick = () => {
+      printOptions.returnValue = '';
+      printOptions.querySelector('label').parentElement.hidden =
+        !document.querySelector('.post.active details:not([open])');
+      printOptions.showModal();
+    };
+    printOptions.onclose = () => {
+      const mode = printOptions.returnValue;
+      if (mode !== 'paper' && mode !== 'dark') {
+        printOptions.returnValue = '';
+        return;
+      }
+      printRoot.classList.toggle('dark-print', mode === 'dark');
+      window.print();
+    };
+    window.addEventListener('beforeprint', () => {
+      if (printState) return;
+      const expand = printOptions.returnValue && printOptions.querySelector('input').checked;
+      const opened = expand ? document.querySelectorAll('.post.active details:not([open])') : [];
+      printState = { opened, x: scrollX, y: scrollY };
+      printRoot.classList.add('printing');
+      opened.forEach(el => el.open = true);
+      fitMathContainer(document.querySelector('.page-view.active'));
+    });
+    window.addEventListener('afterprint', () => {
+      if (!printState) return;
+      printState.opened.forEach(el => el.open = false);
+      printRoot.classList.remove('printing', 'dark-print');
+      printOptions.returnValue = '';
+      fitMathContainer(document.querySelector('.page-view.active'));
+      window.scrollTo({ left: printState.x, top: printState.y, behavior: 'instant' });
+      printState = null;
+    });
+
     function fitMathDisplay(el) {
       const scroll = el.querySelector(':scope > .math-scroll');
       const kd = scroll && scroll.querySelector(':scope > .katex-display');
