@@ -478,14 +478,7 @@
       letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;
     }
     .intro-heading { font-size: 26px; font-weight: 700; line-height: 1.45; margin-bottom: 14px; letter-spacing: -0.01em; }
-    .intro-bio { color: var(--text-secondary); max-width: 620px; }
     .intro-section { margin-bottom: 60px; }
-    .hero .intro-bio {
-      margin: 20px auto 0;
-      font-size: 15px;
-      line-height: 1.9;
-      text-wrap: balance;
-    }
     #homeFields {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
@@ -495,7 +488,7 @@
     #homeFields button {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       min-height: 48px;
       padding: 0 10px;
       border: 1px solid var(--border-hairline);
@@ -506,7 +499,6 @@
       font-size: 15px;
       cursor: pointer;
     }
-    #homeFields button::after { content: '→'; color: var(--accent-lime); }
     #homeFields button:is(:hover, :focus-visible) {
       background: var(--accent-purple-bg);
       border-color: var(--accent-purple);
@@ -1286,7 +1278,6 @@
           <figure class="hero-fractal-wrap">
             <svg id="hero" role="img" aria-label="Gnomon"></svg>
           </figure>
-          <p class="intro-bio">ここは筆者の備忘録です。<br>日々の学びや、ふと気になって調べたことを、あとで読み返せるように書き留めています。</p>
         </div>
       </section>
 
