@@ -1557,7 +1557,14 @@
       resumeReading(post);
     }
 
+    const siteTitle = document.title;
+    function updateTitle(post) {
+      const title = post?.dataset.title;
+      document.title = title ? title + ' | ' + siteTitle : siteTitle;
+    }
+
     function commitRoute(page, post, { animate = false, dir = 'forward' } = {}) {
+      updateTitle(post);
       saveReading();
       stopRestore();
       readingKey = null;
@@ -1734,6 +1741,9 @@
         const article = fragment.querySelector('section.post');
         if (!article?.querySelector('.post-body')) throw new Error('本文がありません');
         post.replaceChildren(...article.childNodes);
+        const title = post.querySelector('.post-title')?.textContent.trim();
+        if (title) post.dataset.title = title;
+        updateTitle(post);
         setupPost(post);
         setupMaterials(post);
         fontReady.then(() => renderHexes(post));
@@ -1768,6 +1778,10 @@
         '<div class="note-item-abstract">' + (abs ? abs.innerHTML : '') + '</div></div></a></li>';
     }
     function setupPosts() {
+      // 本文の読み込み中は見出しが DOM から消えるため、一覧のタイトルを保持する。
+      for (const post of posts) {
+        post.dataset.title = post.querySelector('.post-title')?.textContent.trim() || '';
+      }
       // 記事が1本もないときに出す文
       const empty = '<li class="empty-note">' + (
         loadError === 'file' ? 'index.html を直接開くと記事を読み込めません。VS Code の「Go Live」で開いてください' :
