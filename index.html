@@ -499,17 +499,20 @@
     /* ---------- ノート一覧 ---------- */
     .note-list { list-style: none; }
     .note-item {
-      display: grid; grid-template-columns: 72px 1fr; gap: 20px; align-items: start;
-      padding: 20px 8px; margin: 0 -8px;
-      border-bottom: 1px solid var(--border-hairline); cursor: pointer;
+      margin: 0 -8px;
+      border-bottom: 1px solid var(--border-hairline);
       transition: background-color 0.12s ease;
+    }
+    .note-link {
+      display: grid; grid-template-columns: 72px 1fr; gap: 20px; align-items: start;
+      padding: 20px 8px; color: inherit; text-decoration: none;
     }
     .note-item:hover { background-color: var(--surface-subtle); }
     .note-item[hidden] { display: none; }
     .note-item:hover .note-item-title { color: var(--accent-lime); }
     .thumb svg { display: block; width: 72px; height: 72px; }
     @media (max-width: 640px) {
-      .note-item { grid-template-columns: 56px 1fr; gap: 14px; }
+      .note-link { grid-template-columns: 56px 1fr; gap: 14px; }
       .thumb svg { width: 56px; height: 56px; }
     }
     .note-meta {
@@ -1249,9 +1252,7 @@
     </section>
 
     <!-- ===================== 3. 記事 =====================
-         記事は1本ずつ articles/ フォルダの .html に書き、articles/list.txt にファイル名を足す。
-         ページを開いたときに、ここ（#posts）へ読み込まれる。
-         一覧カードとトップの RECENT ARTICLES はそこから自動で作られる。
+         articles/catalog.html から一覧を作り、開いた記事だけ #posts に読み込む。
          書き方は articles/_template.html と運用ガイド（#guide）を参照。 -->
     <article id="page-article" class="page-view">
       <div class="article-shell">
@@ -1298,7 +1299,7 @@
     // ページの切り替え：アドレスの # で決まる（#home / #articles / #a 〜 #z）
     // 記事ごとに #guide のような固有のアドレスで直接開ける。アニメーションなし。
     // ============================================================
-    let posts = [];        // 読み込んだ記事（loadPosts が入れる）
+    let posts = [];        // 一覧用の見出し。開いた記事だけ本文を保持する。
     let loadError = '';    // 記事を読み込めなかった理由（'file' / 'list'）
 
     function go(name) {
@@ -1371,6 +1372,15 @@
       });
     }
 
+    function activatePost(post) {
+      setupCodeCopy(post);
+      post.querySelectorAll('.pdf-view').forEach(showPdf);
+      if (katexReady) {
+        typesetContainer(post);
+        fitMathContainer(post);
+      }
+    }
+
     function commitRoute(page, post, { animate = false, dir = 'forward' } = {}) {
       document.body.classList.toggle('is-home', page === 'home');
       document.body.classList.toggle('is-notes', page === 'notes');
@@ -1384,15 +1394,13 @@
         delete el.dataset.dir;
         el.classList.toggle('active', el.id === 'page-' + page);
       });
-      posts.forEach(p => p.classList.toggle('active', p === post));
+      document.querySelector('#posts .active')?.classList.remove('active');
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       if (post) {
-        setupCodeCopy(post);                                   // コードブロックにコピーボタンを設置
-        post.querySelectorAll('.pdf-view').forEach(showPdf);   // 開いた記事の PDF だけ読み込む
-        if (katexReady) {
-          typesetContainer(post);                              // 開いた記事の数式だけ組版する
-          fitMathContainer(post);                              // 画面幅に合わせて長い数式を自動フィット
-        }
+        if (!post.isConnected) document.getElementById('posts').appendChild(post);
+        post.classList.add('active');
+        if (post.querySelector('.article-body')) activatePost(post);
+        else loadPost(post);
       }
       buildToc(post);
       const drawer = document.getElementById('navCatDrawer');
@@ -1427,6 +1435,7 @@
     }
 
     function route() {
+      pendingPost?.abort();
       delete document.documentElement.dataset.initRoute;
       delete document.documentElement.dataset.initNav;
       const name = location.hash.slice(1) || 'home';
@@ -1472,7 +1481,7 @@
         commitRoute(page, post, { animate: true, dir });
       }, 135);
     }
-    window.addEventListener('hashchange', route);
+
 
     // ---------- 読了プログレスバー ----------
     let progressRaf = 0;
@@ -1511,41 +1520,59 @@
     window.addEventListener('resize', () => { scheduleReadProgress(); hideEqPreview(); scheduleFitActiveMath(); updateCatIndicator({ instant: true }); }, { passive: true });
     updateNavScroll();
 
-    // ---------- 記事を articles/ から読み込む ----------
-    //   articles/list.txt に書いたファイル名の順に、articles/（名前）.html を読み込んで #posts に入れる。
-    //   記事のアドレスはファイル名（guide.html → #guide）。
-    //   cache: 'no-cache' … 記事を更新したら、再読み込みですぐ新しい版が出るように
-    async function loadPosts() {
-      const box = document.getElementById('posts');
-      let names;
-      try {
-        const res = await fetch('articles/list.txt', { cache: 'no-cache' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        names = (await res.text()).split('\n')
-          .map(s => s.replace(/#.*/, '').trim().replace(/\.html$/, ''))   // # から後ろはメモ
-          .filter(Boolean);
-      } catch (err) {
-        console.error('[articles] list.txt を読み込めませんでした', err);
-        loadError = location.protocol === 'file:' ? 'file' : 'list';
-        return;
-      }
-      const texts = await Promise.all(names.map(name =>
-        fetch('articles/' + name + '.html', { cache: 'no-cache' })
-          .then(r => r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)))
-          .catch(err => { console.error('[articles] ' + name + '.html を読み込めませんでした', err); return ''; })));
-      names.forEach((name, i) => {
-        const t = document.createElement('template');
-        t.innerHTML = texts[i];
-        const p = t.content.querySelector('section.post');
-        if (!p) return;
-        p.id = name;
-        if (!p.dataset.letter) p.dataset.letter = name[0].toUpperCase();   // 省略したらファイル名の頭文字
-        box.appendChild(p);
-      });
-      posts = Array.from(box.querySelectorAll('.post'));
+    // 一覧用の断片は DOM に挿入せず、記事を開いてから本文を取得する。
+    async function fetchFragment(path, signal) {
+      const res = await fetch('articles/' + path, { cache: 'no-cache', signal });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const t = document.createElement('template');
+      t.innerHTML = await res.text();
+      return t.content;
     }
 
-    // ---------- 記事の見出しと一覧カードを #posts から作る ----------
+    async function loadPosts() {
+      try {
+        const catalog = await fetchFragment('catalog.html');
+        posts = Array.from(catalog.querySelectorAll('section.post[id]'));
+        posts.forEach(p => { p.dataset.letter ||= p.id[0].toUpperCase(); });
+      } catch (err) {
+        console.error('[articles] catalog.html を読み込めませんでした', err);
+        loadError = location.protocol === 'file:' ? 'file' : 'list';
+      }
+    }
+
+    let pendingPost;
+    async function loadPost(post) {
+      const controller = new AbortController();
+      pendingPost = controller;
+      const status = document.createElement('p');
+      status.setAttribute('role', 'status');
+      status.textContent = '記事を読み込んでいます…';
+      post.replaceChildren(status);
+      try {
+        const fragment = await fetchFragment(post.id + '.html', controller.signal);
+        if (controller.signal.aborted) return;
+        const article = fragment.querySelector('section.post');
+        if (!article?.querySelector('.post-body')) throw new Error('本文がありません');
+        post.replaceChildren(...article.childNodes);
+        setupPost(post);
+        setupMaterials(post);
+        fontReady.then(() => renderHexes(post));
+        activatePost(post);
+        buildToc(post);
+        updateReadProgress();
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error('[articles]', post.id, err);
+        status.textContent = '記事を読み込めませんでした。';
+        const retry = document.createElement('button');
+        retry.textContent = '再試行';
+        retry.onclick = route;
+        post.replaceChildren(status, retry);
+      } finally {
+        if (pendingPost === controller) pendingPost = null;
+      }
+    }
+
     function metaHtml(p) {
       const d = p.dataset;
       return (d.date ? '<span>' + d.date + '</span>' : '') +
@@ -1554,17 +1581,18 @@
     function cardHtml(p) {
       const title = p.querySelector('.post-title');
       const abs = p.querySelector('.post-abstract');
-      return '<li class="note-item" data-field="' + (p.dataset.field || '') + '" onclick="go(\'' + p.id + '\')">' +
+      return '<li class="note-item" data-field="' + (p.dataset.field || '') + '">' +
+        '<a class="note-link" href="#' + p.id + '">' +
         '<div class="thumb"><svg class="hexmark" data-text="' + p.dataset.letter + '" data-detail="2"></svg></div>' +
         '<div><div class="note-meta">' + metaHtml(p) + '</div>' +
         '<div class="note-item-title">' + (title ? title.innerHTML : '') + '</div>' +
-        '<div class="note-item-abstract">' + (abs ? abs.innerHTML : '') + '</div></div></li>';
+        '<div class="note-item-abstract">' + (abs ? abs.innerHTML : '') + '</div></div></a></li>';
     }
     function setupPosts() {
       // 記事が1本もないときに出す文
       const empty = '<li class="empty-note">' + (
         loadError === 'file' ? 'index.html を直接開くと記事を読み込めません。VS Code の「Go Live」で開いてください' :
-        loadError === 'list' ? '記事の一覧（articles/list.txt）を読み込めませんでした' :
+        loadError === 'list' ? '記事の一覧（articles/catalog.html）を読み込めませんでした' :
         'まだ記事がありません') + '</li>';
       // 一覧カード（数式は data-tex のまま複製し、あとで KaTeX がまとめて組む）
       document.getElementById('allNotes').innerHTML = posts.length ? posts.map(cardHtml).join('') : empty;
@@ -1577,34 +1605,34 @@
       updateFilterState();
       const firstField = document.querySelector('#navCatList .nav-cat-btn')?.dataset.field;
       if (firstField) selectField(firstField, { animate: false });
-      // 各記事の頭に見出し（日付・分野・タイトル・六角形の文字）を付ける
-      posts.forEach(p => {
-        const h = document.createElement('div');
-        h.className = 'article-header';
-        h.innerHTML = '<div></div>' +
-          '<svg class="hexmark" data-text="' + p.dataset.letter + '" data-detail="1" aria-hidden="true"></svg>';
-        const title = p.querySelector('.post-title');
-        if (title) { title.classList.add('article-title'); h.firstChild.appendChild(title); }
-        p.prepend(h);
-        const body = p.querySelector('.post-body');
-        if (body) {
-          body.classList.add('article-body');   // 本文の見た目（段落・見出し・コード）を当てる
-          // 既存の .theorem-box のうち「定義」「Definition」で始まるものをマゼンタ系（.is-def）に自動分類
-          body.querySelectorAll('.theorem-box').forEach(box => {
-            const lbl = box.querySelector('.theorem-label');
-            if (lbl && /^\s*(定義|Definition)/i.test(lbl.textContent)) box.classList.add('is-def');
-          });
-          // 新記法：.thm / .def / .note の見出し自動生成と details.proof の整形
-          enhanceAcademicBlocks(body);
-        }
-        // data-pdf="pdfs/b.pdf" と書いた記事は、本文の最後に PDF ビューアを付ける
-        if (body && p.dataset.pdf) {
-          const v = document.createElement('div');
-          v.className = 'pdf-view';
-          v.dataset.src = p.dataset.pdf;
-          body.appendChild(v);
-        }
-      });
+    }
+
+    function setupPost(p) {
+      const h = document.createElement('div');
+      h.className = 'article-header';
+      h.innerHTML = '<div></div>' +
+        '<svg class="hexmark" data-text="' + p.dataset.letter + '" data-detail="1" aria-hidden="true"></svg>';
+      const title = p.querySelector('.post-title');
+      if (title) { title.classList.add('article-title'); h.firstChild.appendChild(title); }
+      p.prepend(h);
+      const body = p.querySelector('.post-body');
+      if (body) {
+        body.classList.add('article-body');   // 本文の見た目（段落・見出し・コード）を当てる
+        // 既存の .theorem-box のうち「定義」「Definition」で始まるものをマゼンタ系（.is-def）に自動分類
+        body.querySelectorAll('.theorem-box').forEach(box => {
+          const lbl = box.querySelector('.theorem-label');
+          if (lbl && /^\s*(定義|Definition)/i.test(lbl.textContent)) box.classList.add('is-def');
+        });
+        // 新記法：.thm / .def / .note の見出し自動生成と details.proof の整形
+        enhanceAcademicBlocks(body);
+      }
+      // data-pdf="pdfs/b.pdf" と書いた記事は、本文の最後に PDF ビューアを付ける
+      if (body && p.dataset.pdf) {
+        const v = document.createElement('div');
+        v.className = 'pdf-view';
+        v.dataset.src = p.dataset.pdf;
+        body.appendChild(v);
+      }
     }
 
     // ---------- 共通カテゴリーバー（記事一覧・記事閲覧ドロワー兼用） ----------
@@ -1913,8 +1941,8 @@
     const ICON_PDF = '<svg class="res-icon" viewBox="0 0 30 30" aria-hidden="true"><path d="M8 3.5h11l5.5 5.5v17.5H8z" fill="#181624" stroke="#efeff6" stroke-width="1.35" stroke-linejoin="round"/><path d="M19 3.5V9h5.5" fill="none" stroke="#efeff6" stroke-width="1.35" stroke-linejoin="round"/><rect x="3" y="14" width="18" height="8.5" rx="1.6" fill="#f43f97"/><text x="12" y="20.6" font-size="6.4" font-family="Geist Mono, monospace" font-weight="700" fill="#0f0e14" text-anchor="middle">PDF</text></svg>';
     const ICON_LINK = '<svg class="res-icon" viewBox="0 0 30 30" aria-hidden="true"><path d="M13 7H7v16h16v-6" fill="none" stroke="#efeff6" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5.5h7.5V13M24.5 5.5 14 16" fill="none" stroke="#d8f500" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const isPdf = href => /\.pdf($|[?#])/i.test(href || '');
-    function setupMaterials() {
-      document.querySelectorAll('.materials a.res').forEach(a => {
+    function setupMaterials(root) {
+      root.querySelectorAll('.materials a.res').forEach(a => {
         const href = a.getAttribute('href');
         a.innerHTML = (isPdf(href) ? ICON_PDF : ICON_LINK) + '<span class="res-name">' + a.innerHTML + '</span>';
         if (!isPdf(href)) { a.target = '_blank'; a.rel = 'noopener'; }
@@ -2547,7 +2575,7 @@
       typesetContainer(document.getElementById('recentList'));
       typesetContainer(document.getElementById('allNotes'));
       const activePost = document.querySelector('.post.active');
-      if (activePost) {
+      if (activePost?.querySelector('.article-body')) {
         typesetContainer(activePost);
         typesetContainer(document.getElementById('tocList'));
       } else updateTexStatus(null);
@@ -2776,22 +2804,28 @@
       svg.innerHTML = out.join('');
     }
 
-    function renderAll() {
-      renderHero();
-      document.querySelectorAll('svg.hexmark').forEach(renderMark);
-      document.querySelectorAll('svg.hex-rule').forEach(renderRule);
+    function renderHexes(root) {
+      root.querySelectorAll('svg.hexmark:empty').forEach(renderMark);
+      root.querySelectorAll('svg.hex-rule:empty').forEach(renderRule);
     }
 
     // ============================================================
-    // 起動：記事を読み込む → 見出し・一覧を作る → 表示を切り替える → 数式を組む
-    //   六角形は、記事が入り、Inter の極太（800）が読み込まれてから描く
+    // 一覧と本文は別々に初期化する。六角形はフォントの準備後に描く。
     // ============================================================
     const pageReady = new Promise(ok => document.readyState === 'loading'
       ? document.addEventListener('DOMContentLoaded', ok) : ok());   // KaTeX（defer）の読み込み待ち
     const fontReady = (document.fonts ? document.fonts.load('800 100px Geist') : Promise.resolve()).catch(() => {});
-    const postsReady = loadPosts().then(() => { setupPosts(); setupMaterials(); route(); });
+    const postsReady = loadPosts().then(() => {
+      setupPosts();
+      window.addEventListener('hashchange', route);
+      route();
+    });
     Promise.all([postsReady, pageReady]).then(typesetInitial);
-    Promise.all([postsReady, fontReady]).then(() => { renderAll(); updateCatIndicator({ instant: true }); });
+    Promise.all([postsReady, fontReady]).then(() => {
+      renderHero();
+      renderHexes(document);
+      updateCatIndicator({ instant: true });
+    });
   </script>
 </body>
 </html>

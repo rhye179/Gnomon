@@ -19,7 +19,7 @@
       <li><code>pdfs/</code> … 記事に載せる PDF を置くフォルダ</li>
     </ul>
     <p>
-      ページを開くと、<code>index.html</code> が <code>list.txt</code> に書かれた記事を読み込みます。Articles の一覧カードやトップの「RECENT ARTICLES」は、読み込んだ記事から自動で作られるので、一覧を別に書き直す必要はありません。
+      ホームと一覧は <code>articles/catalog.html</code> の見出しと概要から作ります。本文は記事を開いたときだけ読み込みます。
     </p>
 
     <h2><span class="num-box"><svg class="hexmark" data-text="2" data-top="20" data-detail="5" aria-label="2"></svg></span>記事を書く</h2>
@@ -28,6 +28,7 @@
       <li><code>articles/_template.html</code> をコピーして、名前を変える（例：<code>canonical-ensemble.html</code>）</li>
       <li><code>articles/list.txt</code> にファイル名を1行足す（<code>canonical-ensemble</code>。<code>.html</code> は省略可）</li>
       <li>コピーしたファイルの中身を書き換える</li>
+      <li>リポジトリ直下で <code>python articles/build_index.py</code>（Python 3.9 以上）を実行して <code>articles/catalog.html</code> を生成する。記事の順序・公開対象・タイトル・概要・属性を変更したときも再実行する</li>
     </ol>
 <pre><code>&lt;section class="post" data-letter="C"
          data-date="2026-11-20" data-field="stat"
@@ -340,7 +341,7 @@ open(name + ".inline.svg", "w", encoding="utf-8").write(s)</code></pre>
     <h2><span class="num-box"><svg class="hexmark" data-text="8" data-top="20" data-detail="5" aria-label="8"></svg></span>公開と更新（GitHub Pages）</h2>
     <ol>
       <li>GitHub のリポジトリ <code>gnomon</code> を開く</li>
-      <li><code>articles</code> フォルダを開いて「Add file」→「Upload files」で、書いた記事の <code>.html</code> と <code>list.txt</code> を選んで「Commit changes」を押す（同じ名前のファイルは上書きされる）。PC の VS Code からなら、「ソース管理」でコミットして「変更の同期」を押す</li>
+      <li><code>articles</code> フォルダを開いて「Add file」→「Upload files」で、書いた記事の <code>.html</code> 、<code>list.txt</code>、生成した <code>catalog.html</code> を選んで「Commit changes」を押す（同じ名前のファイルは上書きされる）。PC の VS Code からなら、「ソース管理」でコミットして「変更の同期」を押す</li>
       <li>1〜2分待って <code>https://（ユーザー名）.github.io/gnomon/</code> を開く。古いままなら再読み込みする</li>
     </ol>
     <p>
