@@ -1245,25 +1245,24 @@
 
     /* beforeprint でも用紙と同じ幅で数式を測る */
     html.printing .site-wrapper {
-      display: block; width: 180mm; max-width: none; padding: 0; min-height: 0;
+      display: block; width: 210mm; max-width: none; padding: 0; min-height: 0;
     }
     html.printing .article-shell { display: block; }
     html.printing .article-sidebar { display: none; }
-    html.crop-print body.is-article .site-wrapper { width: var(--content-width); }
-    html.crop-print .post.active p {
+    html.printing .post.active p {
       line-break: strict;
       text-align: justify;
       text-justify: inter-character;
       text-wrap: pretty;
     }
-    html.crop-print .post.active p .katex { text-justify: none; }
-    html.crop-print .post.active { display: flow-root; }
-    html.crop-print .post.active > :first-child { margin-top: 0; }
-    html.crop-print .post.active > :last-child { margin-bottom: 0; }
-    html.crop-print #posts > :not(.post.active) { display: none !important; }
+    html.printing .post.active p .katex { text-justify: none; }
+    html.printing .post.active { display: flow-root; }
+    html.printing .post.active > :first-child { margin-top: 0; }
+    html.printing .post.active > :last-child { margin-bottom: 0; }
+    html.printing #posts > :not(.post.active) { display: none !important; }
   </style>
   <style id="printLayout" media="print">
-      @page { size: A4; margin: 15mm; }
+      @page { size: A4 portrait; margin: 0; }
       html, body { overflow: visible; min-height: 0; container-type: normal; }
       html { background: var(--bg-paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       html:not(.dark-print) {
@@ -1291,8 +1290,6 @@
       .post table { width: 100%; table-layout: fixed; overflow-wrap: anywhere; }
       pre,pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
       details,.proof-body,.code-block,pre { overflow: visible !important; height: auto !important; }
-  </style>
-  <style id="printSize">
   </style>
   <script>
     (function () {
@@ -1406,7 +1403,7 @@
       <strong id="printTitle">印刷・PDF保存</strong>
       <p>PDFにするには次の画面で「PDFに保存」を選択してください。画面の配色を保つには「背景のグラフィック」をオンにしてください。</p>
       <p><label><input type="checkbox" name="expand"> 解答・証明などをすべて開いて印刷</label></p>
-      <p id="cropOption"><label><input type="checkbox" name="crop" checked> 記事だけを余白なしで保存</label><br>オフにすると A4 で改ページします。</p>
+      <p>A4縦で、記事の長さに合わせて改ページします。</p>
       <button value="dark">記事の配色</button>
       <button value="paper">白背景</button>
       <button value="cancel">閉じる</button>
@@ -2451,7 +2448,6 @@
     let printState;
     document.getElementById('printPage').onclick = () => {
       printOptions.returnValue = '';
-      document.getElementById('cropOption').hidden = !document.querySelector('#page-article.active .post.active');
       printOptions.querySelector('label').parentElement.hidden =
         !document.querySelector('.post.active details:not([open])');
       printOptions.showModal();
@@ -2471,29 +2467,18 @@
       if (printState) return;
       const options = printOptions.querySelector('form').elements;
       const expand = printOptions.returnValue && options.expand.checked;
-      const post = document.querySelector('#page-article.active .post.active');
-      const crop = post && printOptions.returnValue && options.crop.checked;
       const opened = expand ? document.querySelectorAll('.post.active details:not([open])') : [];
       printState = { opened, x: scrollX, y: scrollY };
       printRoot.classList.add('printing');
-      printRoot.classList.toggle('crop-print', !!crop);
       document.getElementById('printLayout').media = 'all';
       opened.forEach(el => el.open = true);
       fitMathContainer(document.querySelector('.page-view.active'));
-      if (crop) {
-        // PDF の一般的な上限（200インチ）を超える長文は分割する。
-        const bounds = post.getBoundingClientRect();
-        const height = Math.min(19000, Math.ceil(bounds.height));
-        document.getElementById('printSize').textContent =
-          `@page { size: ${bounds.width}px ${height}px; margin: 0; }`;
-      }
     });
     window.addEventListener('afterprint', () => {
       if (!printState) return;
       printState.opened.forEach(el => el.open = false);
-      document.getElementById('printSize').textContent = '';
       document.getElementById('printLayout').media = 'print';
-      printRoot.classList.remove('printing', 'dark-print', 'crop-print');
+      printRoot.classList.remove('printing', 'dark-print');
       printOptions.returnValue = '';
       fitMathContainer(document.querySelector('.page-view.active'));
       window.scrollTo({ left: printState.x, top: printState.y, behavior: 'instant' });
