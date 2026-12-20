@@ -7,7 +7,7 @@
 - `fig1.tex` … 図の TikZ ソースの見本（pdflatex → `pdftocairo -svg` で SVG にして記事に埋め込む）
 - `pdfs/` … 記事に載せる PDF（記事の `data-pdf="pdfs/xxx.pdf"` で全ページを表示。PDF.js で描画）
 
-記事の追加・削除・並べ替え、タイトル・概要・属性の変更後は、リポジトリ直下で `python articles/build_index.py`（Python 3.9 以上、追加パッケージ不要）を実行し、生成された `articles/catalog.html` も一緒にコミットします。本文だけの変更なら再生成は不要です。GitHub Pages 上での生成処理はありません。
+記事の追加・削除・並べ替え、タイトル・属性の変更後は、リポジトリ直下で `python articles/build_index.py`（Python 3.9 以上、追加パッケージ不要）を実行し、生成された `articles/catalog.html` も一緒にコミットします。本文だけの変更なら再生成は不要です。GitHub Pages 上での生成処理はありません。
 
 ## 公開
 GitHub Pages（Settings → Pages → Deploy from a branch → `main` / `(root)`）で公開しています。
