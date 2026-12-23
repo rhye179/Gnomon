@@ -1279,219 +1279,54 @@
       .sim-home-cta { grid-column: 2; }
     }
 
-    .sim-header {
-      display: grid;
-      grid-template-columns: 1fr 84px;
-      gap: 20px;
-      align-items: end;
-      margin-bottom: 24px;
-      padding-bottom: 18px;
-      border-bottom: 1.5px solid var(--accent-purple);
+    .sim-view { max-width: 760px; margin-inline: auto; text-align: center; }
+    .sim-intro {
+      max-width: 38em;
+      margin: 14px auto 8px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-secondary);
     }
-    .sim-header svg { display: block; width: 84px; height: 84px; }
-    .sim-kicker {
-      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--accent-lime); margin-bottom: 6px;
-    }
-    .sim-title {
-      font-size: 24px; font-weight: 700; line-height: 1.38;
-      letter-spacing: -0.01em; margin-bottom: 8px;
-    }
-    .sim-subtitle {
-      font-size: 13.5px; line-height: 1.7; color: var(--text-secondary);
-    }
-    .sim-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 336px;
-      gap: 24px;
-      align-items: start;
-    }
-    .sim-main-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .sim-canvas-panel {
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      background: var(--bg-paper);
-      overflow: hidden;
-    }
-    .sim-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-hairline);
-      background: var(--surface-subtle);
-      scroll-margin-top: 84px;
-    }
-    .sim-toolbar-actions { display: flex; align-items: center; gap: 8px; }
+    .sim-intro p { margin: 0 0 0.6em; }
+    .sim-intro h2 { font-size: 1.15em; margin: 1.5em 0 0.6em; color: var(--ink); }
+    .sim-intro summary { cursor: pointer; color: var(--accent-lime); padding-block: 5px; }
+    .sim-intro details[open] summary { margin-bottom: 6px; }
+    .sim-title { font-size: clamp(19px, 4vw, 24px); line-height: 1.5; }
+    .sim-toolbar { display: flex; justify-content: center; gap: 12px; margin: 12px 0; }
+    .sim-btn.is-playing .sim-play-icon,
+    .sim-btn:not(.is-playing) .sim-pause-icon { display: none; }
     .sim-btn {
-      font-family: var(--font-mono); font-size: 12px; font-weight: 500;
-      color: var(--ink); background: var(--bg-paper);
-      border: 1px solid var(--border-hairline); border-radius: var(--radius);
-      padding: 5px 12px; cursor: pointer;
+      display: grid; place-items: center; width: 44px; height: 44px;
+      color: var(--text-secondary); background: transparent;
+      border: none; border-radius: 50%;
+      padding: 0; cursor: pointer;
       transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
     }
-    .sim-btn:hover { border-color: var(--accent-lime); color: var(--accent-lime); }
+    .sim-btn:hover { color: var(--accent-lime); }
     .sim-btn.is-primary {
       background: var(--accent-lime); color: #0f0e14;
-      border-color: var(--accent-lime); font-weight: 600;
+      font-weight: 600;
     }
     .sim-btn.is-primary:hover { filter: brightness(1.06); color: #0f0e14; }
     .sim-btn.is-primary:not(.is-playing) {
       background: var(--accent-lime-bg); color: var(--accent-lime);
     }
     .sim-hint {
-      font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+      font-size: 12px; color: var(--text-secondary);
     }
     .sim-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 6 / 5;
-      min-height: 360px;
-      max-height: 620px;
+      height: min(92vw, clamp(300px, 66svh, 720px));
       background: var(--bg-paper);
       touch-action: none;
       cursor: crosshair;
     }
     .sim-stage canvas { display: block; width: 100%; height: 100%; }
 
-    .sim-probe-bar {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      padding: 10px 14px;
-      border-top: 1px solid var(--border-hairline);
-      background: var(--surface-subtle);
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-    .sim-probe-cell { min-width: 0; }
-    .sim-probe-label {
-      display: block; font-size: 10px; color: var(--text-muted);
-      letter-spacing: 0.04em; text-transform: uppercase;
-    }
-    .sim-probe-val {
-      display: block; font-size: 11.5px; color: var(--ink);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .sim-probe-val.is-accent { color: var(--accent-lime); }
-
-    .sim-telemetry {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .sim-stat-card {
-      padding: 10px 12px;
-      border: 1px solid var(--border-hairline);
-      border-radius: var(--radius);
-      background: var(--surface-subtle);
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
-    .sim-stat-label {
-      display: block; font-size: 10px; color: var(--text-muted);
-      letter-spacing: 0.04em; margin-bottom: 3px;
-    }
-    .sim-stat-val {
-      display: block; font-size: 12.5px; font-weight: 500; color: var(--ink);
-    }
-
-    .sim-controls {
-      display: flex; flex-direction: column; gap: 16px;
-      padding: 16px;
-      border: 1px solid var(--border-hairline);
-      border-top: 1.5px solid var(--accent-purple);
-      border-radius: var(--radius);
-      background: var(--surface-subtle);
-    }
-    .sim-ctrl-group {
-      display: flex; flex-direction: column; gap: 8px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-hairline);
-    }
-    .sim-ctrl-group:last-child { padding-bottom: 0; border-bottom: none; }
-    .sim-ctrl-group.is-muted { opacity: 0.62; }
-    .sim-ctrl-title {
-      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
-      letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary);
-    }
-    .sim-preset-grid {
-      display: flex; flex-wrap: wrap; gap: 6px;
-    }
-    .sim-chip {
-      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
-      color: var(--text-secondary); background: var(--bg-paper);
-      border: 1px solid var(--border-hairline); border-radius: var(--radius);
-      padding: 5px 9px; cursor: pointer;
-      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
-    }
-    .sim-chip:hover { color: var(--ink); border-color: var(--text-muted); }
-    .sim-chip.on {
-      color: var(--accent-lime);
-      background: var(--accent-lime-bg);
-      border-color: var(--accent-lime);
-    }
-    .sim-preset-desc {
-      font-size: 12px; line-height: 1.6; color: var(--text-muted);
-    }
-    .sim-seg {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 4px;
-    }
-    .sim-seg button {
-      font-family: var(--font-mono); font-size: 11.5px;
-      color: var(--text-secondary); background: var(--bg-paper);
-      border: 1px solid var(--border-hairline); border-radius: var(--radius);
-      padding: 5px 6px; cursor: pointer;
-      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
-    }
-    .sim-seg button:hover { color: var(--ink); }
-    .sim-seg button.on {
-      color: var(--accent-lime);
-      background: var(--accent-lime-bg);
-      border-color: var(--accent-lime);
-      font-weight: 600;
-    }
-    .sim-slider-row {
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .sim-slider-row[hidden] { display: none; }
-    .sim-slider-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      font-family: var(--font-mono); font-size: 11.5px;
-      font-variant-numeric: tabular-nums;
-    }
-    .sim-slider-head label { color: var(--text-secondary); }
-    .sim-slider-head span { color: var(--ink); }
-    .sim-slider-row input[type="range"] {
-      width: 100%; height: 4px; cursor: pointer;
-      accent-color: var(--accent-lime);
-    }
-    .sim-check-row {
-      display: flex; flex-wrap: wrap; gap: 14px;
-      font-size: 12.5px; color: var(--text-secondary);
-    }
-    .sim-check-row label {
-      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-    }
-    .sim-check-row input[type="checkbox"] { accent-color: var(--accent-lime); cursor: pointer; }
-
-    @media (max-width: 960px) {
-      .sim-layout { grid-template-columns: 1fr; }
-      .sim-probe-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .sim-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
     @media (max-width: 640px) {
-      .sim-header { grid-template-columns: 1fr 64px; gap: 12px; }
-      .sim-header svg { width: 64px; height: 64px; }
-      .sim-title { font-size: 20px; }
-      .sim-stage { aspect-ratio: 1 / 1; min-height: 310px; }
-      .sim-telemetry { grid-template-columns: 1fr; }
+      .sim-stage { width: 100vw; margin-inline: calc(50% - 50vw); }
     }
 
     @media (max-width: 400px) {
@@ -1630,7 +1465,7 @@
           <div class="thumb"><svg class="hexmark" data-text="Ψ" data-detail="2" aria-hidden="true"></svg></div>
           <div>
             <div class="sim-home-title">二次元量子井戸ヒートマップシミュレーター</div>
-            <p class="sim-home-desc">厳密な固有関数展開による複素波動関数・確率流密度・等高線・位相カラーリングのリアルタイム可視化。</p>
+            <p class="sim-home-desc">波束が壁で反射し、重なり合う様子を確率密度のヒートマップで観察できます。</p>
           </div>
           <span class="sim-home-cta">開く &rarr;</span>
         </a>
@@ -1663,195 +1498,61 @@
 
     <!-- ===================== 4. シミュレーター ===================== -->
     <section id="page-sim" class="page-view" aria-labelledby="simHeading">
-      <header class="sim-header">
-        <div>
-          <div class="sim-kicker">Interactive Quantum Lab · Exact Eigenfunction Expansion</div>
-          <h1 class="sim-title" id="simHeading">二次元無限深さ量子井戸シミュレーター</h1>
-          <p class="sim-subtitle">
-            ハミルトニアン <span class="tex-inline" data-tex="\hat{H} = -\frac{1}{2}\nabla^2"></span>（<span class="tex-inline" data-tex="\hbar=m=1"></span>）の厳密固有展開
-            <span class="tex-inline" data-tex="\psi(x,y,t) = \sum_{n_x,n_y} c_{n_x,n_y} e^{-i E_{n_x,n_y} t}\phi_{n_x}(x)\phi_{n_y}(y)"></span>
-            と確率流密度 <span class="tex-inline" data-tex="\mathbf{j} = \mathrm{Im}(\psi^*\nabla\psi)"></span> を毎フレーム厳密計算します。
-          </p>
+      <div class="sim-view">
+        <h1 class="sim-title" id="simHeading">二次元量子井戸のヒートマップ</h1>
+        <div class="sim-intro">
+          <p>粒子を一辺 <span class="tex-inline" data-tex="L"></span> の正方形に閉じ込める. 位置を測定したとき, 粒子を領域 <span class="tex-inline" data-tex="A"></span> 内に見出す確率は, 波動関数 <span class="tex-inline" data-tex="\psi"></span> を用いて</p>
+          <div class="math-display" data-tex="P(A,t)=\iint_A \underbrace{|\psi(x,y,t)|^2}_{\rho(x,y,t)}\,\mathrm dx\,\mathrm dy \tag{1.1}"></div>
+          <p>と書ける. 図の色はこの確率密度 <span class="tex-inline" data-tex="\rho"></span> を表す. では, 箱の形も壁の高さも変わらないのに, なぜ明るい部分は移動するのだろうか.</p>
+          <details>
+            <summary>量子井戸の固有状態から干渉縞を導く</summary>
+            <h2>1. 境界条件とエネルギー固有値</h2>
+            <p>箱の中心を原点とし, 内部 <span class="tex-inline" data-tex="D"></span> ではポテンシャルを零, 外部では無限大とする. 粒子の質量を <span class="tex-inline" data-tex="M"></span> とすると, 箱の内部での Schrödinger 方程式と壁での境界条件は</p>
+            <div class="math-display" data-tex="\begin{aligned}i\hbar\partial_t\psi&amp;=-\frac{\hbar^2}{2M}(\partial_x^2+\partial_y^2)\psi,\\ \psi|_{\partial D}&amp;=0\end{aligned} \tag{1.2}"></div>
+            <p>である. <span class="tex-inline" data-tex="\psi=X(x)Y(y)e^{-iEt/\hbar}"></span> とおいて式 (1.2) に代入し, 両辺を <span class="tex-inline" data-tex="\psi"></span> で割れば</p>
+            <div class="math-display" data-tex="-\frac{\hbar^2}{2M}\frac{X''}{X}-\frac{\hbar^2}{2M}\frac{Y''}{Y}=E \tag{1.3}"></div>
+            <p>を得る. 左辺の各項はそれぞれ <span class="tex-inline" data-tex="x"></span>, <span class="tex-inline" data-tex="y"></span> のみに依存し, 和は一定である. 従って各項も定数となる.</p>
+            <p>第1項を <span class="tex-inline" data-tex="\hbar^2 k^2/(2M)"></span> とおくと <span class="tex-inline" data-tex="X''+k^2X=0"></span> である. 左端で零となる解は <span class="tex-inline" data-tex="X\propto\sin k(x+L/2)"></span> であり, 右端の条件から <span class="tex-inline" data-tex="\sin kL=0"></span> を得る. 従って許される波数は <span class="tex-inline" data-tex="k=n\pi/L"></span> に限られる.</p>
+            <p>同様に <span class="tex-inline" data-tex="y"></span> 方向も解けば, 規格化した固有関数とエネルギー固有値は</p>
+            <div class="math-display" data-tex="\begin{aligned}u_n(q)&amp;=\sqrt{\frac2L}\sin\!\left[\frac{n\pi}{L}\left(q+\frac L2\right)\right],\\ \phi_{nm}(x,y)&amp;=u_n(x)u_m(y),\\ E_{nm}&amp;=\frac{\pi^2\hbar^2}{2ML^2}(n^2+m^2)\end{aligned} \tag{1.4}"></div>
+            <p>となる. ただし <span class="tex-inline" data-tex="n,m=1,2,\ldots"></span> である.</p>
+            <h2>2. 波束の時間発展</h2>
+            <p>初めに一つの固有状態だけを考えよう. 時間に依存する因子の絶対値は常に1であるから,</p>
+            <div class="math-display" data-tex="\left|\phi_{nm}e^{-iE_{nm}t/\hbar}\right|^2=|\phi_{nm}|^2 \tag{1.5}"></div>
+            <p>となり, 確率密度は時間によらない.</p>
+            <p>一方, 図で指定した位置 <span class="tex-inline" data-tex="\mathbf r_0"></span> に波束を作るには, 複数の固有状態が必要となる. ここでは <span class="tex-inline" data-tex="\mathbf r=(x,y)"></span> とし, 幅 <span class="tex-inline" data-tex="\sigma"></span> のガウス波束</p>
+            <div class="math-display" data-tex="g(\mathbf r)=\exp\!\left[-\frac{|\mathbf r-\mathbf r_0|^2}{4\sigma^2}+i\mathbf k_0\cdot\mathbf r\right] \tag{1.6}"></div>
+            <p>を用いる. ドラッグの向きと長さで, 位相の変化を決める波数ベクトル <span class="tex-inline" data-tex="\mathbf k_0"></span> を指定する.</p>
+            <p>固有関数の直交性を用いて各成分を取り出し, 係数を規格化すると</p>
+            <div class="math-display" data-tex="\begin{aligned}a_{nm}&amp;=\iint_D\phi_{nm}^*g\,\mathrm dx\,\mathrm dy,\\ c_{nm}&amp;=\frac{a_{nm}}{\sqrt{\sum_{p,q}|a_{pq}|^2}}\end{aligned} \tag{1.7}"></div>
+            <p>となる. 各成分は式 (1.4) のエネルギーに応じて位相が変化するので, 時刻 <span class="tex-inline" data-tex="t"></span> の波動関数は</p>
+            <div class="math-display" data-tex="\psi(\mathbf r,t)=\sum_{n,m}c_{nm}\phi_{nm}(\mathbf r)e^{-iE_{nm}t/\hbar} \tag{1.8}"></div>
+            <p>で与えられる. この図では <span class="tex-inline" data-tex="\hbar=M=L=1"></span> とし, 式 (1.7), (1.8) の和を各方向14項, 計196状態で打ち切っている. この展開により, 波束は初めから壁で零となる.</p>
+            <h2>3. 確率密度を変える干渉項</h2>
+            <p>式 (1.8) から二つの成分だけを取り出し, <span class="tex-inline" data-tex="A_j=c_j\phi_j(\mathbf r)"></span> と書こう. 式 (1.1) の絶対値の二乗を展開すると</p>
+            <div class="math-display" data-tex="\begin{aligned}\rho&amp;=|A_1|^2+|A_2|^2\\ &amp;\quad+2\operatorname{Re}\!\left[A_1^*A_2 e^{-i(E_2-E_1)t/\hbar}\right]\end{aligned} \tag{1.9}"></div>
+            <p>を得る. 最後の項が干渉項である. 二つのエネルギーが異なると, 同じ位置でも相対位相が変わり, 強め合う時刻と弱め合う時刻が交互に現れる. 逆に, 異なる固有状態でも <span class="tex-inline" data-tex="E_1=E_2"></span> ならこの項は時間によらない.</p>
+            <p>図で波束を壁に向けて放ってみよう. 壁では入射波と反射波が打ち消し合い, そのすぐ内側では位置によって強め合ったり弱め合ったりする. これが壁に沿って並ぶ明暗の縞である.</p>
+            <p>色の上限は各時刻の <span class="tex-inline" data-tex="\rho"></span> の最大値に合わせている. 異なる時刻の確率密度を比較するときは, 右のカラーバーの数値を参照されたい.</p>
+          </details>
         </div>
-        <svg class="hexmark" data-text="Ψ" data-detail="1" aria-hidden="true"></svg>
-      </header>
-
-      <div class="sim-layout">
-        <div class="sim-main-col">
-          <div class="sim-canvas-panel">
-            <div class="sim-toolbar">
-              <div class="sim-toolbar-actions">
-                <button type="button" class="sim-btn is-primary is-playing" id="simPlayBtn">一時停止</button>
-                <button type="button" class="sim-btn" id="simResetBtn">時刻初期化 t=0</button>
-              </div>
-              <span class="sim-hint">図上クリックで波束配置 ／ ドラッグで運動量発射</span>
-            </div>
-
-            <div class="sim-stage" id="simStage">
-              <canvas id="simCanvas" aria-label="二次元量子井戸ヒートマップ"></canvas>
-            </div>
-
-            <div class="sim-probe-bar" aria-live="polite">
-              <div class="sim-probe-cell">
-                <span class="sim-probe-label">座標 (x, y)</span>
-                <span class="sim-probe-val is-accent" id="simProbeCoords">図上にカーソルを乗せて計測</span>
-              </div>
-              <div class="sim-probe-cell">
-                <span class="sim-probe-label">確率密度 |ψ|²</span>
-                <span class="sim-probe-val" id="simProbeRho">—</span>
-              </div>
-              <div class="sim-probe-cell">
-                <span class="sim-probe-label">相対密度</span>
-                <span class="sim-probe-val" id="simProbeRel">—</span>
-              </div>
-              <div class="sim-probe-cell">
-                <span class="sim-probe-label">位相 arg ψ</span>
-                <span class="sim-probe-val" id="simProbePhase">—</span>
-              </div>
-              <div class="sim-probe-cell">
-                <span class="sim-probe-label">確率流 |j| (jx, jy)</span>
-                <span class="sim-probe-val" id="simProbeFlow">—</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="sim-telemetry" aria-label="物理量・不変量">
-            <div class="sim-stat-card">
-              <span class="sim-stat-label">時刻 t (無次元)</span>
-              <span class="sim-stat-val" id="simMTime">0.0000</span>
-            </div>
-            <div class="sim-stat-card">
-              <span class="sim-stat-label">規格化不変量 ∑|c|²</span>
-              <span class="sim-stat-val" id="simMNorm">1.000000</span>
-            </div>
-            <div class="sim-stat-card">
-              <span class="sim-stat-label">エネルギー期待値 ⟨E⟩</span>
-              <span class="sim-stat-val" id="simMEnergy">0.000</span>
-            </div>
-            <div class="sim-stat-card">
-              <span class="sim-stat-label">エネルギー揺らぎ ΔE</span>
-              <span class="sim-stat-val" id="simMDE">0.000</span>
-            </div>
-            <div class="sim-stat-card">
-              <span class="sim-stat-label">期待位置 (⟨x⟩, ⟨y⟩)</span>
-              <span class="sim-stat-val" id="simMMeanPos">(0.000, 0.000)</span>
-            </div>
-            <div class="sim-stat-card">
-              <span class="sim-stat-label">最大確率流 |j|max</span>
-              <span class="sim-stat-val" id="simMJMax">0.000</span>
-            </div>
-          </div>
+        <div class="sim-stage" id="simStage">
+          <canvas id="simCanvas" aria-label="二次元量子井戸の確率密度"></canvas>
         </div>
-
-        <aside class="sim-controls" aria-label="シミュレーション設定">
-          <div class="sim-ctrl-group">
-            <div class="sim-ctrl-title">代表状態</div>
-            <div class="sim-preset-grid">
-              <button type="button" class="sim-chip on" data-sim-preset="wavepacket">ガウス波束</button>
-              <button type="button" class="sim-chip" data-sim-preset="vortex">量子渦</button>
-              <button type="button" class="sim-chip" data-sim-preset="beat">量子ビート</button>
-              <button type="button" class="sim-chip" data-sim-preset="lissajous">リサージュ共鳴</button>
-              <button type="button" class="sim-chip" data-sim-preset="eigen">固有状態 |3,2⟩</button>
-            </div>
-            <p class="sim-preset-desc" id="simPresetDesc"></p>
-          </div>
-
-          <div class="sim-ctrl-group">
-            <div class="sim-ctrl-title">表示スケール</div>
-            <div class="sim-seg">
-              <button type="button" class="on" data-sim-scale="linear">線形</button>
-              <button type="button" data-sim-scale="log10">対数 log₁₀</button>
-              <button type="button" data-sim-scale="phase">複素位相</button>
-            </div>
-            <div class="sim-slider-row" id="simLogRow" hidden>
-              <div class="sim-slider-head">
-                <label for="simLogRange">ダイナミック範囲</label>
-                <span id="simLogRangeVal">3.0 桁</span>
-              </div>
-              <input type="range" id="simLogRange" min="1.5" max="6.0" step="0.1" value="3.0" />
-            </div>
-          </div>
-
-          <div class="sim-ctrl-group">
-            <div class="sim-ctrl-title">カラーマップ（256段階LUT）</div>
-            <div class="sim-seg">
-              <button type="button" class="on" data-sim-cmap="inferno">紅炎</button>
-              <button type="button" data-sim-cmap="viridis">翠青</button>
-              <button type="button" data-sim-cmap="plasma">暗紫</button>
-              <button type="button" data-sim-cmap="gray">白黒</button>
-            </div>
-          </div>
-
-          <div class="sim-ctrl-group">
-            <div class="sim-ctrl-title">ベクトル場・オーバーレイ</div>
-            <div class="sim-seg">
-              <button type="button" class="on" data-sim-vec="particles">流線粒子</button>
-              <button type="button" data-sim-vec="arrows">静的矢印</button>
-              <button type="button" data-sim-vec="none">なし</button>
-            </div>
-            <div class="sim-check-row">
-              <label><input type="checkbox" id="simContourChk" checked /> 等高線 (Marching Squares)</label>
-              <label><input type="checkbox" id="simCrosshairChk" checked /> 原点クロスヘア</label>
-            </div>
-            <div class="sim-slider-row" id="simContourRow">
-              <div class="sim-slider-head">
-                <label for="simContourLevels">等高線レベル数</label>
-                <span id="simContourLevelsVal">7 本</span>
-              </div>
-              <input type="range" id="simContourLevels" min="3" max="12" step="1" value="7" />
-            </div>
-          </div>
-
-          <div class="sim-ctrl-group">
-            <div class="sim-ctrl-title">井戸ジオメトリ・再生速度</div>
-            <div class="sim-slider-row">
-              <div class="sim-slider-head">
-                <label for="simSpeed">時間再生速度</label>
-                <span id="simSpeedVal">1.00×</span>
-              </div>
-              <input type="range" id="simSpeed" min="0.1" max="3.0" step="0.05" value="1.0" />
-            </div>
-            <div class="sim-slider-row">
-              <div class="sim-slider-head">
-                <label for="simLx">井戸幅 Lx</label>
-                <span id="simLxVal">1.00</span>
-              </div>
-              <input type="range" id="simLx" min="0.6" max="1.6" step="0.05" value="1.0" />
-            </div>
-            <div class="sim-slider-row">
-              <div class="sim-slider-head">
-                <label for="simLy">井戸高さ Ly</label>
-                <span id="simLyVal">1.00</span>
-              </div>
-              <input type="range" id="simLy" min="0.6" max="1.6" step="0.05" value="1.0" />
-            </div>
-          </div>
-
-          <div class="sim-ctrl-group" id="simWpControls">
-            <div class="sim-ctrl-title">波束パラメータ（直接操作可）</div>
-            <div class="sim-slider-row">
-              <div class="sim-slider-head">
-                <label for="simSigma">波束幅 σ</label>
-                <span id="simSigmaVal">0.11</span>
-              </div>
-              <input type="range" id="simSigma" min="0.05" max="0.24" step="0.01" value="0.11" />
-            </div>
-            <div class="sim-slider-row">
-              <div class="sim-slider-head">
-                <label for="simKx">初期波数 kx</label>
-                <span id="simKxVal">11.0</span>
-              </div>
-              <input type="range" id="simKx" min="-24" max="24" step="0.5" value="11.0" />
-            </div>
-            <div class="sim-slider-row">
-              <div class="sim-slider-head">
-                <label for="simKy">初期波数 ky</label>
-                <span id="simKyVal">7.5</span>
-              </div>
-              <input type="range" id="simKy" min="-24" max="24" step="0.5" value="7.5" />
-            </div>
-          </div>
-        </aside>
+        <div class="sim-toolbar">
+          <button type="button" class="sim-btn is-primary is-playing" id="simPlayBtn" aria-label="一時停止" title="一時停止">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path class="sim-play-icon" d="M7 4v16l13-8z"/>
+              <path class="sim-pause-icon" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+            </svg>
+          </button>
+          <button type="button" class="sim-btn" id="simResetBtn" aria-label="最初に戻す" title="最初に戻す">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+            </svg>
+          </button>
+        </div>
+        <p class="sim-hint">図をタップして波束を置き、ドラッグで向きと速さを指定できます。</p>
       </div>
     </section>
 
@@ -3298,6 +2999,7 @@
         return;
       }
       katexReady = true;
+      if (currentRouteState?.page === 'sim') typesetContainer(document.getElementById('page-sim'));
       typesetContainer(document.getElementById('recentList'));
       typesetContainer(document.getElementById('allNotes'));
       const activePost = document.querySelector('.post.active');

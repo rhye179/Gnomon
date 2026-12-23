@@ -192,10 +192,10 @@
         cmap: 'inferno',
         scaleMode: 'linear',      // 'linear' | 'log10' | 'phase'
         logRange: 3.0,            // decades for log10 mode (1.5 .. 6.0)
-        contours: true,
+        contours: false,
         contourLevels: 7,
-        vectorMode: 'particles',  // 'particles' | 'arrows' | 'none'
-        crosshair: true
+        vectorMode: 'none',
+        crosshair: false
       };
 
       // Mode coefficients c[nx * N + ny] (real & imag) and energies E[nx * N + ny]
@@ -242,7 +242,6 @@
       this.rafId = 0;
       this.activeView = false;
       this.lastFrameTime = 0;
-      this.uiSyncAccum = 0;
 
       // Cache DOM elements
       this.dom = this.queryDom();
@@ -250,12 +249,10 @@
       // Initialize geometry, state, particles, UI, and observers
       this.rebuildGeometry();
       this.rebuildState();
-      this.initParticles();
       this.bindUI();
       this.bindCanvasEvents();
       this.setupResizeObserver();
       this.evaluateField();
-      this.syncReadouts(true);
       this.render();
     }
 
@@ -264,44 +261,6 @@
       return {
         playBtn: q('#simPlayBtn'),
         resetBtn: q('#simResetBtn'),
-        presetBtns: Array.from(this.root.querySelectorAll('[data-sim-preset]')),
-        presetDesc: q('#simPresetDesc'),
-        scaleBtns: Array.from(this.root.querySelectorAll('[data-sim-scale]')),
-        cmapBtns: Array.from(this.root.querySelectorAll('[data-sim-cmap]')),
-        vecBtns: Array.from(this.root.querySelectorAll('[data-sim-vec]')),
-        contourChk: q('#simContourChk'),
-        crosshairChk: q('#simCrosshairChk'),
-        logRow: q('#simLogRow'),
-        logRange: q('#simLogRange'),
-        logRangeVal: q('#simLogRangeVal'),
-        contourRow: q('#simContourRow'),
-        contourLevels: q('#simContourLevels'),
-        contourLevelsVal: q('#simContourLevelsVal'),
-        speed: q('#simSpeed'),
-        speedVal: q('#simSpeedVal'),
-        lx: q('#simLx'),
-        lxVal: q('#simLxVal'),
-        ly: q('#simLy'),
-        lyVal: q('#simLyVal'),
-        sigma: q('#simSigma'),
-        sigmaVal: q('#simSigmaVal'),
-        kx: q('#simKx'),
-        kxVal: q('#simKxVal'),
-        ky: q('#simKy'),
-        kyVal: q('#simKyVal'),
-        wpControls: q('#simWpControls'),
-        // Telemetry & probe
-        mTime: q('#simMTime'),
-        mNorm: q('#simMNorm'),
-        mEnergy: q('#simMEnergy'),
-        mDE: q('#simMDE'),
-        mMeanPos: q('#simMMeanPos'),
-        mJMax: q('#simMJMax'),
-        probeCoords: q('#simProbeCoords'),
-        probeRho: q('#simProbeRho'),
-        probeRel: q('#simProbeRel'),
-        probePhase: q('#simProbePhase'),
-        probeFlow: q('#simProbeFlow')
       };
     }
 
@@ -1074,7 +1033,9 @@
         return vals.sort((a, b) => a - b);
       };
 
-      ctx.font = '10.5px "Geist Mono", monospace';
+      const tickFont = '12px "Geist", Arial, sans-serif';
+      const mathFont = 'italic 16px "Times New Roman", "Noto Serif", serif';
+      ctx.font = tickFont;
       ctx.fillStyle = '#9b95b3';
       ctx.strokeStyle = '#4c4569';
       ctx.lineWidth = 1;
@@ -1094,10 +1055,12 @@
         ctx.fillText(lbl, tx, plotY + plotH + 7);
       }
       ctx.fillStyle = '#b4b0c7';
+      ctx.font = mathFont;
       ctx.fillText('x / L₀', plotX + plotW * 0.5, plotY + plotH + 23);
 
       // Y axis ticks
       const yTicks = makeTicks(Ly);
+      ctx.font = tickFont;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#9b95b3';
@@ -1112,7 +1075,8 @@
         ctx.fillText(lbl, plotX - 7, ty);
       }
       ctx.save();
-      ctx.translate(14, plotY + plotH * 0.5);
+      ctx.translate(10, plotY + plotH * 0.5);
+      ctx.font = mathFont;
       ctx.rotate(-PI * 0.5);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1134,8 +1098,8 @@
       ctx.strokeStyle = '#3c3654';
       ctx.strokeRect(cbX + 0.5, cbY + 0.5, cbW - 1, cbH - 1);
 
-      // Colorbar tick labels & min/max readouts
-      ctx.font = '10px "Geist Mono", monospace';
+      // Colorbar tick labels
+      ctx.font = tickFont;
       ctx.fillStyle = '#9b95b3';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -1192,16 +1156,9 @@
         }
         ctx.fillStyle = '#b4b0c7';
         ctx.textAlign = 'center';
-        ctx.fillText('|ψ|²', cbX + cbW * 0.5, cbY - 10);
+        ctx.font = mathFont;
+        ctx.fillText('|ψ|²', cbX + cbW * 0.5, cbY - 12);
       }
-
-      // Min / Max badge at bottom-right of plot
-      ctx.font = '10px "Geist Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#7f7a96';
-      const minMaxText = `min ${this.metrics.rhoMin.toExponential(1)} · max ${this.metrics.rhoMax.toFixed(3)}`;
-      ctx.fillText(minMaxText, plotX, 4);
     }
 
     drawInteractiveOverlays(ctx) {
@@ -1296,70 +1253,20 @@
     }
 
     // ------------------------------------------------------------------------
-    // Telemetry & Probe UI synchronization
-    // ------------------------------------------------------------------------
-    syncReadouts(force = false) {
-      const m = this.metrics;
-      const d = this.dom;
-      if (d.mTime) d.mTime.textContent = this.state.t.toFixed(4);
-      if (d.mNorm) d.mNorm.textContent = `${m.normModes.toFixed(6)} (grid ${m.normGrid.toFixed(4)})`;
-      if (d.mEnergy) d.mEnergy.textContent = m.energy.toFixed(3);
-      if (d.mDE) d.mDE.textContent = m.dE.toFixed(3);
-      if (d.mMeanPos) d.mMeanPos.textContent = `(${m.meanX >= 0 ? '+' : ''}${m.meanX.toFixed(3)}, ${m.meanY >= 0 ? '+' : ''}${m.meanY.toFixed(3)})`;
-      if (d.mJMax) d.mJMax.textContent = m.jMax.toFixed(3);
-
-      if (this.hover.active) {
-        const s = this.sampleField(this.hover.x, this.hover.y);
-        if (d.probeCoords) d.probeCoords.textContent = `(${this.hover.x >= 0 ? '+' : ''}${this.hover.x.toFixed(3)}, ${this.hover.y >= 0 ? '+' : ''}${this.hover.y.toFixed(3)})`;
-        if (d.probeRho) d.probeRho.textContent = s.rho.toFixed(4);
-        if (d.probeRel) d.probeRel.textContent = (s.rel * 100).toFixed(1) + '%';
-        if (d.probePhase) d.probePhase.textContent = `${s.phase >= 0 ? '+' : ''}${(s.phase / PI).toFixed(2)}π`;
-        if (d.probeFlow) d.probeFlow.textContent = `${s.jMag.toFixed(3)} (${s.jx >= 0 ? '+' : ''}${s.jx.toFixed(2)}, ${s.jy >= 0 ? '+' : ''}${s.jy.toFixed(2)})`;
-      } else if (force) {
-        if (d.probeCoords) d.probeCoords.textContent = '図上にカーソルを乗せて計測';
-        if (d.probeRho) d.probeRho.textContent = '—';
-        if (d.probeRel) d.probeRel.textContent = '—';
-        if (d.probePhase) d.probePhase.textContent = '—';
-        if (d.probeFlow) d.probeFlow.textContent = '—';
-      }
-    }
-
-    // ------------------------------------------------------------------------
     // UI Binding & Canvas Direct Manipulation
     // ------------------------------------------------------------------------
     bindUI() {
       const d = this.dom;
 
-      const updatePresetUI = () => {
-        const p = PRESETS[this.state.preset];
-        d.presetBtns.forEach(b => b.classList.toggle('on', b.dataset.simPreset === this.state.preset));
-        if (d.presetDesc && p) d.presetDesc.textContent = p.desc;
-        if (d.wpControls) d.wpControls.classList.toggle('is-muted', this.state.preset !== 'wavepacket');
-      };
-
-      const updateScaleUI = () => {
-        d.scaleBtns.forEach(b => b.classList.toggle('on', b.dataset.simScale === this.state.scaleMode));
-        if (d.logRow) d.logRow.hidden = this.state.scaleMode !== 'log10';
-      };
-
-      const updateCmapUI = () => {
-        d.cmapBtns.forEach(b => b.classList.toggle('on', b.dataset.simCmap === this.state.cmap));
-      };
-
-      const updateVecUI = () => {
-        d.vecBtns.forEach(b => b.classList.toggle('on', b.dataset.simVec === this.state.vectorMode));
-      };
-
       const updatePlayUI = () => {
         if (!d.playBtn) return;
-        d.playBtn.textContent = this.state.playing ? '一時停止' : '再生';
+        d.playBtn.title = this.state.playing ? '一時停止' : '再生';
+        d.playBtn.setAttribute('aria-label', d.playBtn.title);
         d.playBtn.classList.toggle('is-playing', this.state.playing);
       };
 
-      const recomputeNow = (resetParticles = false) => {
+      const recomputeNow = () => {
         this.evaluateField();
-        if (resetParticles) this.initParticles();
-        this.syncReadouts();
         this.render();
       };
 
@@ -1374,131 +1281,11 @@
       if (d.resetBtn) {
         d.resetBtn.addEventListener('click', () => {
           this.state.t = 0;
-          recomputeNow(true);
+          recomputeNow();
         });
       }
 
-      d.presetBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = btn.dataset.simPreset;
-          if (!PRESETS[key]) return;
-          this.state.preset = key;
-          this.state.t = 0;
-          if (key === 'wavepacket') {
-            const wp = PRESETS.wavepacket;
-            this.state.x0 = wp.x0;
-            this.state.y0 = wp.y0;
-            this.state.kx = wp.kx;
-            this.state.ky = wp.ky;
-            this.state.sigma = wp.sigma;
-            if (d.kx) { d.kx.value = wp.kx; d.kxVal.textContent = wp.kx.toFixed(1); }
-            if (d.ky) { d.ky.value = wp.ky; d.kyVal.textContent = wp.ky.toFixed(1); }
-            if (d.sigma) { d.sigma.value = wp.sigma; d.sigmaVal.textContent = wp.sigma.toFixed(2); }
-          }
-          updatePresetUI();
-          this.rebuildState();
-          recomputeNow(true);
-        });
-      });
-
-      d.scaleBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          this.state.scaleMode = btn.dataset.simScale;
-          updateScaleUI();
-          this.render();
-        });
-      });
-
-      d.cmapBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          this.state.cmap = btn.dataset.simCmap;
-          updateCmapUI();
-          this.render();
-        });
-      });
-
-      d.vecBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          this.state.vectorMode = btn.dataset.simVec;
-          updateVecUI();
-          if (this.state.vectorMode === 'particles') this.initParticles();
-          this.render();
-        });
-      });
-
-      if (d.contourChk) {
-        d.contourChk.addEventListener('change', () => {
-          this.state.contours = d.contourChk.checked;
-          if (d.contourRow) d.contourRow.hidden = !this.state.contours;
-          this.render();
-        });
-      }
-
-      if (d.crosshairChk) {
-        d.crosshairChk.addEventListener('change', () => {
-          this.state.crosshair = d.crosshairChk.checked;
-          this.render();
-        });
-      }
-
-      if (d.logRange) {
-        d.logRange.addEventListener('input', () => {
-          this.state.logRange = parseFloat(d.logRange.value);
-          d.logRangeVal.textContent = this.state.logRange.toFixed(1) + ' 桁';
-          this.render();
-        });
-      }
-
-      if (d.contourLevels) {
-        d.contourLevels.addEventListener('input', () => {
-          this.state.contourLevels = parseInt(d.contourLevels.value, 10);
-          d.contourLevelsVal.textContent = this.state.contourLevels + ' 本';
-          this.render();
-        });
-      }
-
-      if (d.speed) {
-        d.speed.addEventListener('input', () => {
-          this.state.speed = parseFloat(d.speed.value);
-          d.speedVal.textContent = this.state.speed.toFixed(2) + '×';
-        });
-      }
-
-      const onGeometryChange = () => {
-        this.state.Lx = parseFloat(d.lx.value);
-        this.state.Ly = parseFloat(d.ly.value);
-        d.lxVal.textContent = this.state.Lx.toFixed(2);
-        d.lyVal.textContent = this.state.Ly.toFixed(2);
-        this.rebuildGeometry();
-        this.rebuildState();
-        recomputeNow(true);
-      };
-      if (d.lx) d.lx.addEventListener('input', onGeometryChange);
-      if (d.ly) d.ly.addEventListener('input', onGeometryChange);
-
-      const onWavepacketParamChange = () => {
-        this.state.preset = 'wavepacket';
-        this.state.sigma = parseFloat(d.sigma.value);
-        this.state.kx = parseFloat(d.kx.value);
-        this.state.ky = parseFloat(d.ky.value);
-        d.sigmaVal.textContent = this.state.sigma.toFixed(2);
-        d.kxVal.textContent = this.state.kx.toFixed(1);
-        d.kyVal.textContent = this.state.ky.toFixed(1);
-        this.state.t = 0;
-        updatePresetUI();
-        this.rebuildState();
-        recomputeNow(true);
-      };
-      if (d.sigma) d.sigma.addEventListener('input', onWavepacketParamChange);
-      if (d.kx) d.kx.addEventListener('input', onWavepacketParamChange);
-      if (d.ky) d.ky.addEventListener('input', onWavepacketParamChange);
-
-      updatePresetUI();
-      updateScaleUI();
-      updateCmapUI();
-      updateVecUI();
       updatePlayUI();
-      if (d.contourRow) d.contourRow.hidden = !this.state.contours;
     }
 
     bindCanvasEvents() {
@@ -1545,9 +1332,6 @@
           this.hover.y = py;
           this.hover.cx = cx;
           this.hover.cy = cy;
-          this.syncReadouts();
-        } else {
-          this.syncReadouts(true);
         }
         if (!this.state.playing) this.render();
       });
@@ -1565,26 +1349,11 @@
           const scaleK = 34.0;
           this.state.kx = Math.max(-24, Math.min(24, (this.drag.x1 - this.drag.x0) * scaleK));
           this.state.ky = Math.max(-24, Math.min(24, (this.drag.y1 - this.drag.y0) * scaleK));
-          if (this.dom.kx) {
-            this.dom.kx.value = this.state.kx.toFixed(1);
-            this.dom.kxVal.textContent = this.state.kx.toFixed(1);
-          }
-          if (this.dom.ky) {
-            this.dom.ky.value = this.state.ky.toFixed(1);
-            this.dom.kyVal.textContent = this.state.ky.toFixed(1);
-          }
         }
         this.state.t = 0;
 
-        // Sync preset highlight
-        this.dom.presetBtns.forEach(b => b.classList.toggle('on', b.dataset.simPreset === 'wavepacket'));
-        if (this.dom.presetDesc) this.dom.presetDesc.textContent = PRESETS.wavepacket.desc;
-        if (this.dom.wpControls) this.dom.wpControls.classList.remove('is-muted');
-
         this.rebuildState();
         this.evaluateField();
-        this.initParticles();
-        this.syncReadouts();
         this.render();
       };
 
@@ -1593,7 +1362,6 @@
       this.canvas.addEventListener('pointerleave', () => {
         if (!this.drag.active) {
           this.hover.active = false;
-          this.syncReadouts(true);
           if (!this.state.playing) this.render();
         }
       });
@@ -1616,7 +1384,6 @@
       if (this.activeView) {
         this.updatePlotLayout();
         this.evaluateField();
-        this.syncReadouts(true);
         this.render();
         if (!this.rafId) {
           this.lastFrameTime = performance.now();
@@ -1643,12 +1410,6 @@
         this.evaluateField();
         this.stepParticles(dtPhys);
         this.render();
-
-        this.uiSyncAccum += dtReal;
-        if (this.uiSyncAccum >= 0.05) {
-          this.uiSyncAccum = 0;
-          this.syncReadouts();
-        }
       }
       this.rafId = requestAnimationFrame(this.loop.bind(this));
     }
