@@ -716,7 +716,9 @@
 
       // Reserve equal margins so the well stays centered above the play button.
       const barWidth = 6;
-      const margin = barWidth + 10;
+      const barGap = 8;
+      const edgePadding = 16;
+      const margin = barGap + barWidth + edgePadding;
       const availW = w - 2 * margin;
       const availH = h;
       const aspect = this.state.Lx / this.state.Ly;
@@ -739,7 +741,7 @@
       this.layout = {
         w, h, dpr,
         plotX, plotY, plotW, plotH,
-        cbX: plotX + plotW + 8,
+        cbX: plotX + plotW + barGap,
         cbY: plotY,
         cbW: barWidth,
         cbH: plotH

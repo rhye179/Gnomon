@@ -1256,7 +1256,7 @@
     .sim-intro h2 { font-size: 1.15em; margin: 1.5em 0 0.6em; color: var(--ink); }
     .sim-intro summary { cursor: pointer; color: var(--accent-lime); padding-block: 5px; }
     .sim-intro details[open] summary { margin-bottom: 6px; }
-    .sim-title { font-size: clamp(19px, 4vw, 24px); line-height: 1.5; }
+    .sim-view .article-header { text-align: left; }
     .sim-toolbar {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -1436,7 +1436,7 @@
             <div class="thumb"><svg class="hexmark" data-text="Ψ" data-detail="2" aria-hidden="true"></svg></div>
             <div>
               <div class="note-meta"><time datetime="2026-12-23">2026-12-23</time></div>
-              <div class="note-item-title">二次元量子井戸のヒートマップ</div>
+              <div class="note-item-title">二次元量子井戸の確率密度</div>
             </div>
           </a>
         </li>
@@ -1465,7 +1465,10 @@
     <!-- ===================== 4. シミュレーター ===================== -->
     <section id="page-sim" class="page-view" aria-labelledby="simHeading">
       <div class="sim-view">
-        <h1 class="sim-title" id="simHeading">二次元量子井戸のヒートマップ</h1>
+        <div class="article-header">
+          <div><h1 class="article-title" id="simHeading">二次元量子井戸の確率密度</h1></div>
+          <svg class="hexmark" data-text="Ψ" data-detail="1" aria-hidden="true"></svg>
+        </div>
         <div class="sim-intro">
           <p>粒子を一辺 <span class="tex-inline" data-tex="L"></span> の正方形に閉じ込める. 位置を測定したとき, 粒子を領域 <span class="tex-inline" data-tex="A"></span> 内に見出す確率は, 波動関数 <span class="tex-inline" data-tex="\psi"></span> を用いて</p>
           <div class="math-display" data-tex="P(A,t)=\iint_A \underbrace{|\psi(x,y,t)|^2}_{\rho(x,y,t)}\,\mathrm dx\,\mathrm dy \tag{1.1}"></div>
@@ -1707,7 +1710,7 @@
 
     const siteTitle = document.title;
     function updateTitle(post, page) {
-      const title = post?.dataset.title || (page === 'sim' ? '二次元量子井戸シミュレーター' : '');
+      const title = post?.dataset.title || (page === 'sim' ? document.getElementById('simHeading').textContent : '');
       document.title = title ? title + ' | ' + siteTitle : siteTitle;
     }
 
