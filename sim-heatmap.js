@@ -1124,7 +1124,15 @@
 
       if (d.resetBtn) {
         d.resetBtn.addEventListener('click', () => {
+          const wp = PRESETS.wavepacket;
+          this.state.preset = 'wavepacket';
+          this.state.x0 = wp.x0;
+          this.state.y0 = wp.y0;
+          this.state.kx = wp.kx;
+          this.state.ky = wp.ky;
+          this.state.sigma = wp.sigma;
           this.state.t = 0;
+          this.rebuildState();
           recomputeNow();
         });
       }
@@ -1193,6 +1201,9 @@
           const scaleK = 34.0;
           this.state.kx = Math.max(-24, Math.min(24, (this.drag.x1 - this.drag.x0) * scaleK));
           this.state.ky = Math.max(-24, Math.min(24, (this.drag.y1 - this.drag.y0) * scaleK));
+        } else {
+          this.state.kx = 0;
+          this.state.ky = 0;
         }
         this.state.t = 0;
 

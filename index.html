@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <!-- 数式を選んでコピーすると、見た目はそのままで LaTeX のコード（$…$ / $$…$$）がコピーされる -->
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" crossorigin="anonymous"></script>
-  <script defer src="./sim-heatmap.js?v=20261223-3"></script>
+  <script defer src="./sim-heatmap.js?v=20261223-4"></script>
 
   <style>
     :root {
@@ -1253,6 +1253,9 @@
       color: var(--text-secondary);
     }
     .sim-intro p { margin: 0 0 0.6em; }
+    .sim-intro strong { color: var(--ink); font-weight: 600; }
+    .sim-intro ul { margin: 0.4em 0 0.8em; padding-left: 1.3em; }
+    .sim-intro li { margin: 0.35em 0; }
     .sim-intro h2 { font-size: 1.15em; margin: 1.5em 0 0.6em; color: var(--ink); }
     .sim-intro summary { cursor: pointer; color: var(--accent-lime); padding-block: 5px; }
     .sim-intro details[open] summary { margin-bottom: 6px; }
@@ -1436,7 +1439,7 @@
             <div class="thumb"><svg class="hexmark" data-text="Ψ" data-detail="2" aria-hidden="true"></svg></div>
             <div>
               <div class="note-meta"><time datetime="2026-12-23">2026-12-23</time></div>
-              <div class="note-item-title">二次元量子井戸の確率密度</div>
+              <div class="note-item-title">2次元量子井戸の確率密度</div>
             </div>
           </a>
         </li>
@@ -1466,47 +1469,14 @@
     <section id="page-sim" class="page-view" aria-labelledby="simHeading">
       <div class="sim-view">
         <div class="article-header">
-          <div><h1 class="article-title" id="simHeading">二次元量子井戸の確率密度</h1></div>
+          <div><h1 class="article-title" id="simHeading">2次元量子井戸の<br>確率密度</h1></div>
           <svg class="hexmark" data-text="Ψ" data-detail="1" aria-hidden="true"></svg>
         </div>
         <div class="sim-intro">
-          <p>粒子を一辺 <span class="tex-inline" data-tex="L"></span> の正方形に閉じ込める. 位置を測定したとき, 粒子を領域 <span class="tex-inline" data-tex="A"></span> 内に見出す確率は, 波動関数 <span class="tex-inline" data-tex="\psi"></span> を用いて</p>
-          <div class="math-display" data-tex="P(A,t)=\iint_A \underbrace{|\psi(x,y,t)|^2}_{\rho(x,y,t)}\,\mathrm dx\,\mathrm dy \tag{1.1}"></div>
-          <p>と書ける. 図の色はこの確率密度 <span class="tex-inline" data-tex="\rho"></span> を表す. では, 箱の形も壁の高さも変わらないのに, なぜ明るい部分は移動するのだろうか.</p>
-          <details>
-            <summary>量子井戸の固有状態から干渉縞を導く</summary>
-            <h2>1. 境界条件とエネルギー固有値</h2>
-            <p>箱の中心を原点とし, 内部 <span class="tex-inline" data-tex="D"></span> ではポテンシャルを零, 外部では無限大とする. 粒子の質量を <span class="tex-inline" data-tex="M"></span> とすると, 箱の内部での Schrödinger 方程式と壁での境界条件は</p>
-            <div class="math-display" data-tex="\begin{aligned}i\hbar\partial_t\psi&amp;=-\frac{\hbar^2}{2M}(\partial_x^2+\partial_y^2)\psi,\\ \psi|_{\partial D}&amp;=0\end{aligned} \tag{1.2}"></div>
-            <p>である. <span class="tex-inline" data-tex="\psi=X(x)Y(y)e^{-iEt/\hbar}"></span> とおいて式 (1.2) に代入し, 両辺を <span class="tex-inline" data-tex="\psi"></span> で割れば</p>
-            <div class="math-display" data-tex="-\frac{\hbar^2}{2M}\frac{X''}{X}-\frac{\hbar^2}{2M}\frac{Y''}{Y}=E \tag{1.3}"></div>
-            <p>を得る. 左辺の各項はそれぞれ <span class="tex-inline" data-tex="x"></span>, <span class="tex-inline" data-tex="y"></span> のみに依存し, 和は一定である. 従って各項も定数となる.</p>
-            <p>第1項を <span class="tex-inline" data-tex="\hbar^2 k^2/(2M)"></span> とおくと <span class="tex-inline" data-tex="X''+k^2X=0"></span> である. 左端で零となる解は <span class="tex-inline" data-tex="X\propto\sin k(x+L/2)"></span> であり, 右端の条件から <span class="tex-inline" data-tex="\sin kL=0"></span> を得る. 従って許される波数は <span class="tex-inline" data-tex="k=n\pi/L"></span> に限られる.</p>
-            <p>同様に <span class="tex-inline" data-tex="y"></span> 方向も解けば, 規格化した固有関数とエネルギー固有値は</p>
-            <div class="math-display" data-tex="\begin{aligned}u_n(q)&amp;=\sqrt{\frac2L}\sin\!\left[\frac{n\pi}{L}\left(q+\frac L2\right)\right],\\ \phi_{nm}(x,y)&amp;=u_n(x)u_m(y),\\ E_{nm}&amp;=\frac{\pi^2\hbar^2}{2ML^2}(n^2+m^2)\end{aligned} \tag{1.4}"></div>
-            <p>となる. ただし <span class="tex-inline" data-tex="n,m=1,2,\ldots"></span> である.</p>
-            <h2>2. 波束の時間発展</h2>
-            <p>初めに一つの固有状態だけを考えよう. 時間に依存する因子の絶対値は常に1であるから,</p>
-            <div class="math-display" data-tex="\left|\phi_{nm}e^{-iE_{nm}t/\hbar}\right|^2=|\phi_{nm}|^2 \tag{1.5}"></div>
-            <p>となり, 確率密度は時間によらない.</p>
-            <p>一方, 図で指定した位置 <span class="tex-inline" data-tex="\mathbf r_0"></span> に波束を作るには, 複数の固有状態が必要となる. ここでは <span class="tex-inline" data-tex="\mathbf r=(x,y)"></span> とし, 幅 <span class="tex-inline" data-tex="\sigma"></span> のガウス波束</p>
-            <div class="math-display" data-tex="g(\mathbf r)=\exp\!\left[-\frac{|\mathbf r-\mathbf r_0|^2}{4\sigma^2}+i\mathbf k_0\cdot\mathbf r\right] \tag{1.6}"></div>
-            <p>を用いる. ドラッグの向きと長さで, 位相の変化を決める波数ベクトル <span class="tex-inline" data-tex="\mathbf k_0"></span> を指定する.</p>
-            <p>固有関数の直交性を用いて各成分を取り出し, 係数を規格化すると</p>
-            <div class="math-display" data-tex="\begin{aligned}a_{nm}&amp;=\iint_D\phi_{nm}^*g\,\mathrm dx\,\mathrm dy,\\ c_{nm}&amp;=\frac{a_{nm}}{\sqrt{\sum_{p,q}|a_{pq}|^2}}\end{aligned} \tag{1.7}"></div>
-            <p>となる. 各成分は式 (1.4) のエネルギーに応じて位相が変化するので, 時刻 <span class="tex-inline" data-tex="t"></span> の波動関数は</p>
-            <div class="math-display" data-tex="\psi(\mathbf r,t)=\sum_{n,m}c_{nm}\phi_{nm}(\mathbf r)e^{-iE_{nm}t/\hbar} \tag{1.8}"></div>
-            <p>で与えられる. この図では <span class="tex-inline" data-tex="\hbar=M=L=1"></span> とし, 式 (1.7), (1.8) の和を各方向14項, 計196状態で打ち切っている. この展開により, 波束は初めから壁で零となる.</p>
-            <h2>3. 確率密度を変える干渉項</h2>
-            <p>式 (1.8) から二つの成分だけを取り出し, <span class="tex-inline" data-tex="A_j=c_j\phi_j(\mathbf r)"></span> と書こう. 式 (1.1) の絶対値の二乗を展開すると</p>
-            <div class="math-display" data-tex="\begin{aligned}\rho&amp;=|A_1|^2+|A_2|^2\\ &amp;\quad+2\operatorname{Re}\!\left[A_1^*A_2 e^{-i(E_2-E_1)t/\hbar}\right]\end{aligned} \tag{1.9}"></div>
-            <p>を得る. 最後の項が干渉項である. 二つのエネルギーが異なると, 同じ位置でも相対位相が変わり, 強め合う時刻と弱め合う時刻が交互に現れる. 逆に, 異なる固有状態でも <span class="tex-inline" data-tex="E_1=E_2"></span> ならこの項は時間によらない.</p>
-            <p>図で波束を壁に向けて放ってみよう. 壁では入射波と反射波が打ち消し合い, そのすぐ内側では位置によって強め合ったり弱め合ったりする. これが壁に沿って並ぶ明暗の縞である.</p>
-            <p>右のカラーバーは上に行くほど確率密度 <span class="tex-inline" data-tex="\rho"></span> が高いことを表す. 各時刻の最大値に合わせて色を決めるため, 異なる時刻に同じ色が現れても, 確率密度が等しいとは限らない.</p>
-          </details>
+          <p>一辺 <span class="tex-inline" data-tex="L"></span> の正方形無限井戸型ポテンシャルに閉じ込めた質量 <span class="tex-inline" data-tex="M"></span> の粒子の波束は、2次分散で干渉縞へ崩れたのち、各エネルギー固有状態の位相が再び揃う<strong>量子蘇生時間</strong> <span class="tex-inline" data-tex="T_{\mathrm{rev}}=4ML^2/(\pi\hbar)"></span> ごとに初期状態へ戻る。そのまま眺めると、およそ9秒で下側2つが明るく光る4つの部分波束の<strong>分数蘇生</strong> <span class="tex-inline" data-tex="T_{\mathrm{rev}}/4"></span>、およそ18秒で原点対称に再集束する<strong>反転蘇生</strong> <span class="tex-inline" data-tex="T_{\mathrm{rev}}/2"></span>、およそ27秒で明暗が上下反転した4つの部分波束 <span class="tex-inline" data-tex="3T_{\mathrm{rev}}/4"></span> を経て、およそ35秒で出発点へ戻る<strong>完全蘇生</strong>までを一巡できる。</p>
         </div>
         <div class="sim-stage" id="simStage">
-          <canvas id="simCanvas" aria-label="二次元量子井戸の確率密度"></canvas>
+          <canvas id="simCanvas" aria-label="2次元量子井戸の確率密度"></canvas>
         </div>
         <div class="sim-toolbar">
           <button type="button" class="sim-btn is-primary is-playing" id="simPlayBtn" aria-label="一時停止">
@@ -1521,7 +1491,36 @@
             </svg>
           </button>
         </div>
-        <p class="sim-hint">図をタップして波束を置き、ドラッグで向きと速さを指定できます。</p>
+        <p class="sim-hint">図をタップすると初期運動量零の波束を置き、ドラッグすると向きと速さを指定して発射できます。</p>
+        <div class="sim-intro">
+          <details>
+            <summary>量子蘇生と分数蘇生の仕組み</summary>
+            <h2>1. 2次分散と量子蘇生時間</h2>
+            <p>原点を中心とする正方形領域 <span class="tex-inline" data-tex="[-L/2,L/2]^2"></span> でディリクレ境界条件を満たす正規直交固有関数とエネルギー固有値は、<span class="tex-inline" data-tex="\mathbf r=(x,y)"></span> および <span class="tex-inline" data-tex="n,m=1,2,\ldots"></span> に対して</p>
+            <div class="math-display" data-tex="\begin{aligned}u_n(\xi)&amp;=\sqrt{\frac{2}{L}}\sin\!\left[\frac{n\pi}{L}\left(\xi+\frac{L}{2}\right)\right],\\ \phi_{nm}(\mathbf r)&amp;=u_n(x)u_m(y),\qquad E_{nm}=E_1(n^2+m^2)\end{aligned} \tag{1.1}"></div>
+            <p>で与えられる。ただし基本エネルギー単位を <span class="tex-inline" data-tex="E_1=\pi^2\hbar^2/(2ML^2)"></span> とおいた。任意の初期状態 <span class="tex-inline" data-tex="\psi(\mathbf r,0)=\sum_{n,m}c_{nm}\phi_{nm}(\mathbf r)"></span> の時間発展は、<strong>量子蘇生時間</strong> <span class="tex-inline" data-tex="T_{\mathrm{rev}}=2\pi\hbar/E_1=4ML^2/(\pi\hbar)"></span> を用いて</p>
+            <div class="math-display" data-tex="\psi(\mathbf r,t)=\sum_{n,m}c_{nm}\phi_{nm}(\mathbf r)\exp\!\left[-2\pi i(n^2+m^2)\frac{t}{T_{\mathrm{rev}}}\right] \tag{1.2}"></div>
+            <p>と書ける。展開係数 <span class="tex-inline" data-tex="c_{nm}"></span> が中心量子数 <span class="tex-inline" data-tex="(\bar n,\bar m)"></span> のまわりに分布した波束では、<span class="tex-inline" data-tex="E_{nm}"></span> の <span class="tex-inline" data-tex="n,m"></span> に関する1次微分が群速度による古典的往復運動を支配し、各軸の古典周期は <span class="tex-inline" data-tex="T_{\mathrm{cl},x}=2ML^2/(\pi\hbar\bar n)"></span> および <span class="tex-inline" data-tex="T_{\mathrm{cl},y}=2ML^2/(\pi\hbar\bar m)"></span> となる。一方、<span class="tex-inline" data-tex="n,m"></span> の2次依存性に由来するスペクトルの曲率 <span class="tex-inline" data-tex="\partial^2 E_{nm}/\partial n^2=\partial^2 E_{nm}/\partial m^2=2E_1"></span> が固有状態間の相対位相をずらし、波束を拡散・崩壊させる。</p>
+            <p>それでも崩壊が不可逆にならない理由は、<span class="tex-inline" data-tex="E_{nm}"></span> が整数 <span class="tex-inline" data-tex="n,m"></span> の厳密な2次式であって3次以上の高次項をもたず、さらに正方形井戸 <span class="tex-inline" data-tex="L_x=L_y=L"></span> では <span class="tex-inline" data-tex="x"></span> 方向と <span class="tex-inline" data-tex="y"></span> 方向の蘇生時間が完全に一致することにある。長方形井戸で <span class="tex-inline" data-tex="(L_x/L_y)^2"></span> が無理数なら2軸の位相は二度と同時には揃わないが、正方形では <span class="tex-inline" data-tex="t=T_{\mathrm{rev}}"></span> ですべての位相因子が1へ戻り、<span class="tex-inline" data-tex="\psi(\mathbf r,T_{\mathrm{rev}})=\psi(\mathbf r,0)"></span> の完全蘇生が厳密に成り立つ。この <span class="tex-inline" data-tex="T_{\mathrm{rev}}"></span> は <span class="tex-inline" data-tex="M,L,\hbar"></span> のみで決まり、初期位置や初期運動量、波束の幅には依存しない。</p>
+            <h2>2. 反転蘇生と分数蘇生</h2>
+            <p>半周期 <span class="tex-inline" data-tex="t=T_{\mathrm{rev}}/2"></span> では <span class="tex-inline" data-tex="n^2\equiv n\pmod 2"></span> より位相因子が <span class="tex-inline" data-tex="(-1)^{n^2+m^2}=(-1)^{n+m}"></span> となる。固有関数のパリティ <span class="tex-inline" data-tex="u_n(-\xi)=(-1)^{n-1}u_n(\xi)"></span> から <span class="tex-inline" data-tex="\phi_{nm}(-x,-y)=(-1)^{n+m}\phi_{nm}(x,y)"></span> が従うため、</p>
+            <div class="math-display" data-tex="\psi\!\left(x,y,\frac{T_{\mathrm{rev}}}{2}\right)=\psi(-x,-y,0) \tag{1.3}"></div>
+            <p>を得る。1次元井戸では反転に伴う負符号が残るが、2次元では <span class="tex-inline" data-tex="x,y"></span> 双方の符号が相殺する。初期中心 <span class="tex-inline" data-tex="\mathbf r_0=(x_0,y_0)"></span> と初期運動量 <span class="tex-inline" data-tex="\hbar\mathbf k_0"></span> をもつ局在波束に対しては、大域位相まで一致したまま原点対称の位置 <span class="tex-inline" data-tex="-\mathbf r_0"></span> に逆向きの運動量 <span class="tex-inline" data-tex="-\hbar\mathbf k_0"></span> をもつ単一波束が再現される。</p>
+            <p>4分の1周期 <span class="tex-inline" data-tex="t=T_{\mathrm{rev}}/4"></span> では、<span class="tex-inline" data-tex="n"></span> が偶数なら <span class="tex-inline" data-tex="e^{-i\pi n^2/2}=1"></span>、奇数なら <span class="tex-inline" data-tex="-i"></span> となることから</p>
+            <div class="math-display" data-tex="e^{-i\pi n^2/2}=\frac{1-i}{2}+\frac{1+i}{2}(-1)^n \tag{1.4}"></div>
+            <p>と書ける。これを <span class="tex-inline" data-tex="x,y"></span> 方向について掛け合わせ、<span class="tex-inline" data-tex="(-1)^n u_n(x)=-u_n(-x)"></span> を用いて整理すると、</p>
+            <div class="math-display" data-tex="\psi\!\left(x,y,\frac{T_{\mathrm{rev}}}{4}\right)=\frac{1}{2}\Bigl[-i\,\psi(x,y,0)-\psi(-x,y,0)-\psi(x,-y,0)+i\,\psi(-x,-y,0)\Bigr] \tag{1.5}"></div>
+            <p>が導かれる。初期波束は <span class="tex-inline" data-tex="(\pm x_0,\pm y_0)"></span> を中心とし係数振幅 <span class="tex-inline" data-tex="1/2"></span> をもつ4つの部分波束の重ね合わせへ分解され、各部分波束が互いに十分離れて重なりを無視できるときはそれぞれ確率 <span class="tex-inline" data-tex="1/4"></span> を担う。また式 (1.3) と式 (1.5) より <span class="tex-inline" data-tex="\psi(x,y,3T_{\mathrm{rev}}/4)=\psi(-x,-y,T_{\mathrm{rev}}/4)"></span> が厳密に成り立つ。初期波束が中心軸 <span class="tex-inline" data-tex="x=0"></span> や <span class="tex-inline" data-tex="y=0"></span> に近く、かつその軸に垂直な方向の初期運動量成分をもつときは、隣り合う部分波束の裾の重なりにおいて係数の相対位相 <span class="tex-inline" data-tex="\pm\pi/2"></span> と運動量位相 <span class="tex-inline" data-tex="e^{i\mathbf k_0\cdot\mathbf r}"></span> が組み合わさって干渉が生じ、ピーク強度に非対称な強弱がつく。この明暗の偏りは <span class="tex-inline" data-tex="T_{\mathrm{rev}}/4"></span> と <span class="tex-inline" data-tex="3T_{\mathrm{rev}}/4"></span> の間で原点対称に入れ替わる。</p>
+            <p>より一般に、互いに素な自然数 <span class="tex-inline" data-tex="p,q"></span> に対する有理時刻 <span class="tex-inline" data-tex="t=(p/q)T_{\mathrm{rev}}"></span> では、2次位相因子 <span class="tex-inline" data-tex="e^{-2\pi i(p/q)n^2}"></span> が <span class="tex-inline" data-tex="n"></span> に関して周期的であるため、離散フーリエ展開によって各軸あたり <span class="tex-inline" data-tex="q"></span> が奇数なら <span class="tex-inline" data-tex="q"></span> 個、偶数なら <span class="tex-inline" data-tex="q/2"></span> 個の等重みな部分波束へ分解される。2次元では最大でその2乗個となり、たとえば <span class="tex-inline" data-tex="T_{\mathrm{rev}}/3"></span> や <span class="tex-inline" data-tex="T_{\mathrm{rev}}/6"></span> では最大9個、<span class="tex-inline" data-tex="T_{\mathrm{rev}}/8"></span> では最大16個の格子状ピークが一時的に現れる。</p>
+            <h2>3. シミュレーターでの観察と数値設定</h2>
+            <p>シミュレーターでは <span class="tex-inline" data-tex="\hbar=M=L=1"></span> とし、既定では中心 <span class="tex-inline" data-tex="\mathbf r_0=(-0.22,-0.12)"></span>、波数 <span class="tex-inline" data-tex="\mathbf k_0=(11.0,7.5)"></span>、幅 <span class="tex-inline" data-tex="\sigma=0.11"></span> のガウス波束を各軸14固有状態、計196状態へ射影して式 (1.2) の時間発展を計算している。式 (1.3) や式 (1.5) の恒等式は各固有状態 <span class="tex-inline" data-tex="(n,m)"></span> ごとに成立するため、有限個への打ち切りを行っても射影後の初期状態 <span class="tex-inline" data-tex="\psi(\mathbf r,0)"></span> に対する完全蘇生と分数蘇生は厳密に保たれる。ヒートマップの配色は各時刻の確率密度の最大値で規格化しているため、複数の部分波束へ分裂して密度が下がった瞬間でも格子構造を鮮明に追える。</p>
+            <ul>
+              <li><strong>細かな分数蘇生と明暗反転を追う</strong>：既定の波束は <span class="tex-inline" data-tex="y=0"></span> にやや近く、9秒の <span class="tex-inline" data-tex="T_{\mathrm{rev}}/4"></span> と27秒の <span class="tex-inline" data-tex="3T_{\mathrm{rev}}/4"></span> で上下の明暗が鮮やかに入れ替わる。主要な蘇生に加えて、およそ4.4秒で <span class="tex-inline" data-tex="T_{\mathrm{rev}}/8"></span>、およそ6秒で <span class="tex-inline" data-tex="T_{\mathrm{rev}}/6"></span>、およそ12秒で <span class="tex-inline" data-tex="T_{\mathrm{rev}}/3"></span> の格子状ピークも一時的に現れる。</li>
+              <li><strong>ドラッグの長さと出発点を変える</strong>：ドラッグを長くすると初期運動量が増して古典的な往復は速くなるが、各分数蘇生や完全蘇生に至る時間は変わらない。両軸 <span class="tex-inline" data-tex="x=0,y=0"></span> から十分離れた各象限の中央付近から放つと部分波束の重なりが減り、<span class="tex-inline" data-tex="T_{\mathrm{rev}}/4"></span> で4つのピークがほぼ同じ明るさで分離する。</li>
+              <li><strong>中央をタップして <span class="tex-inline" data-tex="T_{\mathrm{rev}}/8"></span> 周期の蘇生を見る</strong>：原点付近をタップして初期運動量零の波束を置くと <span class="tex-inline" data-tex="x,y"></span> 双方に偶関数対称をもつ奇数次の固有状態が支配的になる。奇数に対して <span class="tex-inline" data-tex="n^2\equiv 1\pmod 8"></span> が成り立つため、厳密に原点へ置いた初期運動量零の波束は <span class="tex-inline" data-tex="\psi(\mathbf r,T_{\mathrm{rev}}/8)=-i\,\psi(\mathbf r,0)"></span> を満たし、大域位相を除いた蘇生周期が8分の1のおよそ4.4秒まで短縮される。</li>
+            </ul>
+          </details>
+        </div>
       </div>
     </section>
 
