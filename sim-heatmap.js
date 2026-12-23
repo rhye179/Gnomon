@@ -714,14 +714,11 @@
         this.canvas.style.height = h + 'px';
       }
 
-      // Margins for axes, ticks, labels, and colorbar
-      const mLeft = 52;
-      const mTop = 32;
-      const mBottom = 48;
-      const mRight = 76; // space for colorbar + numeric ticks
-
-      const availW = Math.max(100, w - mLeft - mRight);
-      const availH = Math.max(100, h - mTop - mBottom);
+      // Reserve equal margins so the well stays centered above the play button.
+      const barWidth = 6;
+      const margin = barWidth + 10;
+      const availW = w - 2 * margin;
+      const availH = h;
       const aspect = this.state.Lx / this.state.Ly;
 
       // Preserve exact 1:1 physical aspect ratio (no geometric distortion!)
@@ -736,25 +733,17 @@
       plotW = Math.floor(plotW);
       plotH = Math.floor(plotH);
 
-      const plotX = Math.floor(mLeft + (availW - plotW) * 0.5);
-      const plotY = Math.floor(mTop + (availH - plotH) * 0.5);
+      const plotX = Math.floor((w - plotW) / 2);
+      const plotY = Math.floor((h - plotH) / 2);
 
       this.layout = {
         w, h, dpr,
         plotX, plotY, plotW, plotH,
-        cbX: plotX + plotW + 16,
+        cbX: plotX + plotW + 8,
         cbY: plotY,
-        cbW: 12,
+        cbW: barWidth,
         cbH: plotH
       };
-      const positionLabel = (name, x, y) => {
-        const label = this.stage.querySelector('.sim-axis-' + name);
-        label.style.left = x + 'px';
-        label.style.top = y + 'px';
-      };
-      positionLabel('x', plotX + plotW / 2, plotY + plotH + 34);
-      positionLabel('y', 11, plotY + plotH / 2);
-      positionLabel('density', this.layout.cbX + this.layout.cbW / 2, plotY - 17);
     }
 
     physToCanvas(x, y) {
@@ -1000,86 +989,9 @@
       ctx.restore();
     }
 
-    drawAxesAndColorbar(ctx) {
-      const { plotX, plotY, plotW, plotH, cbX, cbY, cbW, cbH } = this.layout;
-      const { Lx, Ly, crosshair, scaleMode, logRange, cmap } = this.state;
-
-      // 1. Origin crosshair
-      if (crosshair) {
-        const [ox, oy] = this.physToCanvas(0, 0);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(239, 239, 246, 0.26)';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([3, 4]);
-        ctx.beginPath();
-        ctx.moveTo(ox, plotY);
-        ctx.lineTo(ox, plotY + plotH);
-        ctx.moveTo(plotX, oy);
-        ctx.lineTo(plotX + plotW, oy);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = 'rgba(216, 245, 0, 0.72)';
-        ctx.beginPath();
-        ctx.arc(ox, oy, 2.2, 0, TWO_PI);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // 2. Plot border
-      ctx.strokeStyle = '#3c3654';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(plotX + 0.5, plotY + 0.5, plotW - 1, plotH - 1);
-
-      // 3. Axis ticks & labels
-      const makeTicks = (L) => {
-        const half = 0.5 * L;
-        const step = L <= 0.8 ? 0.2 : (L <= 1.4 ? 0.25 : 0.4);
-        const vals = [0];
-        for (let v = step; v <= half + 1e-6; v += step) {
-          vals.push(v, -v);
-        }
-        return vals.sort((a, b) => a - b);
-      };
-
-      const tickFont = '13px KaTeX_Main, "Times New Roman", serif';
-      ctx.font = tickFont;
-      ctx.fillStyle = '#9b95b3';
-      ctx.strokeStyle = '#4c4569';
-      ctx.lineWidth = 1;
-
-      // X axis ticks
-      const xTicks = makeTicks(Lx);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      for (const xv of xTicks) {
-        const [tx] = this.physToCanvas(xv, 0);
-        if (tx < plotX - 1 || tx > plotX + plotW + 1) continue;
-        ctx.beginPath();
-        ctx.moveTo(tx, plotY + plotH);
-        ctx.lineTo(tx, plotY + plotH + 4);
-        ctx.stroke();
-        const lbl = Math.abs(xv) < 1e-6 ? '0' : xv.toFixed(2).replace(/\.?0+$/, '');
-        ctx.fillText(lbl, tx, plotY + plotH + 7);
-      }
-
-      // Y axis ticks
-      const yTicks = makeTicks(Ly);
-      ctx.font = tickFont;
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#9b95b3';
-      for (const yv of yTicks) {
-        const [, ty] = this.physToCanvas(0, yv);
-        if (ty < plotY - 1 || ty > plotY + plotH + 1) continue;
-        ctx.beginPath();
-        ctx.moveTo(plotX - 4, ty);
-        ctx.lineTo(plotX, ty);
-        ctx.stroke();
-        const lbl = Math.abs(yv) < 1e-6 ? '0' : yv.toFixed(2).replace(/\.?0+$/, '');
-        ctx.fillText(lbl, plotX - 7, ty);
-      }
-
-      // 4. Colorbar (256-step LUT or cyclic phase bar)
+    drawColorbar(ctx) {
+      const { cbX, cbY, cbW, cbH } = this.layout;
+      const { scaleMode, cmap } = this.state;
       const lut = scaleMode === 'phase' ? PHASE_LUT : (LUTS[cmap] || LUTS.inferno);
       const grad = ctx.createLinearGradient(0, cbY + cbH, 0, cbY);
       const stops = 32;
@@ -1090,66 +1002,6 @@
       }
       ctx.fillStyle = grad;
       ctx.fillRect(cbX, cbY, cbW, cbH);
-      ctx.strokeStyle = '#3c3654';
-      ctx.strokeRect(cbX + 0.5, cbY + 0.5, cbW - 1, cbH - 1);
-
-      // Colorbar tick labels
-      ctx.font = tickFont;
-      ctx.fillStyle = '#9b95b3';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-
-      const cbLabelX = cbX + cbW + 6;
-      if (scaleMode === 'phase') {
-        const labels = [
-          [1.0, '+π'],
-          [0.75, '+π/2'],
-          [0.5, '0'],
-          [0.25, '-π/2'],
-          [0.0, '-π']
-        ];
-        for (const [f, txt] of labels) {
-          const ty = cbY + cbH * (1 - f);
-          ctx.beginPath();
-          ctx.moveTo(cbX + cbW, ty);
-          ctx.lineTo(cbX + cbW + 3, ty);
-          ctx.stroke();
-          ctx.fillText(txt, cbLabelX, ty);
-        }
-        ctx.fillStyle = '#b4b0c7';
-        ctx.textAlign = 'center';
-        ctx.fillText('arg ψ', cbX + cbW * 0.5, cbY - 10);
-      } else if (scaleMode === 'log10') {
-        const steps = 4;
-        for (let i = 0; i <= steps; i++) {
-          const f = i / steps;
-          const ty = cbY + cbH * (1 - f);
-          const dec = -logRange * (1 - f);
-          ctx.beginPath();
-          ctx.moveTo(cbX + cbW, ty);
-          ctx.lineTo(cbX + cbW + 3, ty);
-          ctx.stroke();
-          const txt = i === steps ? '0' : dec.toFixed(1);
-          ctx.fillText(txt, cbLabelX, ty);
-        }
-        ctx.fillStyle = '#b4b0c7';
-        ctx.textAlign = 'center';
-        ctx.fillText('log₁₀', cbX + cbW * 0.5, cbY - 10);
-      } else {
-        const rhoMax = this.metrics.rhoMax;
-        const rhoMin = this.metrics.rhoMin;
-        const steps = 4;
-        for (let i = 0; i <= steps; i++) {
-          const f = i / steps;
-          const ty = cbY + cbH * (1 - f);
-          const val = rhoMin + (rhoMax - rhoMin) * f;
-          ctx.beginPath();
-          ctx.moveTo(cbX + cbW, ty);
-          ctx.lineTo(cbX + cbW + 3, ty);
-          ctx.stroke();
-          ctx.fillText(val < 0.005 ? '0' : val.toFixed(2), cbLabelX, ty);
-        }
-      }
     }
 
     drawInteractiveOverlays(ctx) {
@@ -1237,7 +1089,7 @@
       // Overlays
       this.drawContours(ctx);
       this.drawVectorOverlay(ctx);
-      this.drawAxesAndColorbar(ctx);
+      this.drawColorbar(ctx);
       this.drawInteractiveOverlays(ctx);
 
       ctx.restore();

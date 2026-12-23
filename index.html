@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <!-- 数式を選んでコピーすると、見た目はそのままで LaTeX のコード（$…$ / $$…$$）がコピーされる -->
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" crossorigin="anonymous"></script>
-  <script defer src="./sim-heatmap.js?v=20261223-2"></script>
+  <script defer src="./sim-heatmap.js?v=20261223-3"></script>
 
   <style>
     :root {
@@ -1257,7 +1257,14 @@
     .sim-intro summary { cursor: pointer; color: var(--accent-lime); padding-block: 5px; }
     .sim-intro details[open] summary { margin-bottom: 6px; }
     .sim-title { font-size: clamp(19px, 4vw, 24px); line-height: 1.5; }
-    .sim-toolbar { display: flex; justify-content: center; gap: 12px; margin: 12px 0; }
+    .sim-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    #simPlayBtn { grid-column: 2; }
+    #simResetBtn { justify-self: start; }
     .sim-btn.is-playing .sim-play-icon,
     .sim-btn:not(.is-playing) .sim-pause-icon { display: none; }
     .sim-btn {
@@ -1281,23 +1288,14 @@
     }
     .sim-stage {
       position: relative;
-      width: 100%;
-      height: min(92vw, clamp(300px, 66svh, 720px));
+      width: min(100%, clamp(280px, 66svh, 720px));
+      aspect-ratio: 1;
+      margin: 20px auto 0;
       background: var(--bg-paper);
       touch-action: none;
       cursor: crosshair;
     }
-    .sim-stage canvas { display: block; width: 100%; height: 100%; }
-    .sim-axis {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      white-space: nowrap;
-      font-size: 14px;
-      color: var(--text-secondary);
-    }
-    .sim-axis-y { transform: translate(-50%, -50%) rotate(-90deg); }
-
+    .sim-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     @media (max-width: 640px) {
       .sim-stage { width: 100vw; margin-inline: calc(50% - 50vw); }
     }
@@ -1437,7 +1435,7 @@
           <a class="note-link" href="#sim">
             <div class="thumb"><svg class="hexmark" data-text="Ψ" data-detail="2" aria-hidden="true"></svg></div>
             <div>
-              <div class="note-meta">シミュレーション</div>
+              <div class="note-meta"><time datetime="2026-12-23">2026-12-23</time></div>
               <div class="note-item-title">二次元量子井戸のヒートマップ</div>
             </div>
           </a>
@@ -1501,14 +1499,11 @@
             <div class="math-display" data-tex="\begin{aligned}\rho&amp;=|A_1|^2+|A_2|^2\\ &amp;\quad+2\operatorname{Re}\!\left[A_1^*A_2 e^{-i(E_2-E_1)t/\hbar}\right]\end{aligned} \tag{1.9}"></div>
             <p>を得る. 最後の項が干渉項である. 二つのエネルギーが異なると, 同じ位置でも相対位相が変わり, 強め合う時刻と弱め合う時刻が交互に現れる. 逆に, 異なる固有状態でも <span class="tex-inline" data-tex="E_1=E_2"></span> ならこの項は時間によらない.</p>
             <p>図で波束を壁に向けて放ってみよう. 壁では入射波と反射波が打ち消し合い, そのすぐ内側では位置によって強め合ったり弱め合ったりする. これが壁に沿って並ぶ明暗の縞である.</p>
-            <p>色の上限は各時刻の <span class="tex-inline" data-tex="\rho"></span> の最大値に合わせている. 異なる時刻の確率密度を比較するときは, 右のカラーバーの数値を参照されたい.</p>
+            <p>右のカラーバーは上に行くほど確率密度 <span class="tex-inline" data-tex="\rho"></span> が高いことを表す. 各時刻の最大値に合わせて色を決めるため, 異なる時刻に同じ色が現れても, 確率密度が等しいとは限らない.</p>
           </details>
         </div>
         <div class="sim-stage" id="simStage">
           <canvas id="simCanvas" aria-label="二次元量子井戸の確率密度"></canvas>
-          <span class="sim-axis sim-axis-x tex-inline" data-tex="x/L">x/L</span>
-          <span class="sim-axis sim-axis-y tex-inline" data-tex="y/L">y/L</span>
-          <span class="sim-axis sim-axis-density tex-inline" data-tex="\lvert\psi\rvert^2">|ψ|²</span>
         </div>
         <div class="sim-toolbar">
           <button type="button" class="sim-btn is-primary is-playing" id="simPlayBtn" aria-label="一時停止">
