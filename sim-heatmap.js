@@ -716,8 +716,8 @@
 
       // Margins for axes, ticks, labels, and colorbar
       const mLeft = 52;
-      const mTop = 20;
-      const mBottom = 42;
+      const mTop = 32;
+      const mBottom = 48;
       const mRight = 76; // space for colorbar + numeric ticks
 
       const availW = Math.max(100, w - mLeft - mRight);
@@ -747,6 +747,14 @@
         cbW: 12,
         cbH: plotH
       };
+      const positionLabel = (name, x, y) => {
+        const label = this.stage.querySelector('.sim-axis-' + name);
+        label.style.left = x + 'px';
+        label.style.top = y + 'px';
+      };
+      positionLabel('x', plotX + plotW / 2, plotY + plotH + 34);
+      positionLabel('y', 11, plotY + plotH / 2);
+      positionLabel('density', this.layout.cbX + this.layout.cbW / 2, plotY - 17);
     }
 
     physToCanvas(x, y) {
@@ -1033,8 +1041,7 @@
         return vals.sort((a, b) => a - b);
       };
 
-      const tickFont = '12px "Geist", Arial, sans-serif';
-      const mathFont = 'italic 16px "Times New Roman", "Noto Serif", serif';
+      const tickFont = '13px KaTeX_Main, "Times New Roman", serif';
       ctx.font = tickFont;
       ctx.fillStyle = '#9b95b3';
       ctx.strokeStyle = '#4c4569';
@@ -1054,9 +1061,6 @@
         const lbl = Math.abs(xv) < 1e-6 ? '0' : xv.toFixed(2).replace(/\.?0+$/, '');
         ctx.fillText(lbl, tx, plotY + plotH + 7);
       }
-      ctx.fillStyle = '#b4b0c7';
-      ctx.font = mathFont;
-      ctx.fillText('x / L₀', plotX + plotW * 0.5, plotY + plotH + 23);
 
       // Y axis ticks
       const yTicks = makeTicks(Ly);
@@ -1074,15 +1078,6 @@
         const lbl = Math.abs(yv) < 1e-6 ? '0' : yv.toFixed(2).replace(/\.?0+$/, '');
         ctx.fillText(lbl, plotX - 7, ty);
       }
-      ctx.save();
-      ctx.translate(10, plotY + plotH * 0.5);
-      ctx.font = mathFont;
-      ctx.rotate(-PI * 0.5);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#b4b0c7';
-      ctx.fillText('y / L₀', 0, 0);
-      ctx.restore();
 
       // 4. Colorbar (256-step LUT or cyclic phase bar)
       const lut = scaleMode === 'phase' ? PHASE_LUT : (LUTS[cmap] || LUTS.inferno);
@@ -1154,10 +1149,6 @@
           ctx.stroke();
           ctx.fillText(val < 0.005 ? '0' : val.toFixed(2), cbLabelX, ty);
         }
-        ctx.fillStyle = '#b4b0c7';
-        ctx.textAlign = 'center';
-        ctx.font = mathFont;
-        ctx.fillText('|ψ|²', cbX + cbW * 0.5, cbY - 12);
       }
     }
 
@@ -1260,8 +1251,7 @@
 
       const updatePlayUI = () => {
         if (!d.playBtn) return;
-        d.playBtn.title = this.state.playing ? '一時停止' : '再生';
-        d.playBtn.setAttribute('aria-label', d.playBtn.title);
+        d.playBtn.setAttribute('aria-label', this.state.playing ? '一時停止' : '再生');
         d.playBtn.classList.toggle('is-playing', this.state.playing);
       };
 

@@ -16,7 +16,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <!-- 数式を選んでコピーすると、見た目はそのままで LaTeX のコード（$…$ / $$…$$）がコピーされる -->
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" crossorigin="anonymous"></script>
-  <script defer src="./sim-heatmap.js"></script>
+  <script defer src="./sim-heatmap.js?v=20261223-2"></script>
 
   <style>
     :root {
@@ -94,7 +94,7 @@
     }
     body.is-sim .site-wrapper {
       max-width: 1100px;
-      padding-top: 96px;
+      padding-top: 120px;
     }
 
     /* オーロラの階調を滑らかに保つ微細なノイズ */
@@ -149,6 +149,7 @@
       border-bottom-color: var(--border-hairline);
     }
     header.site-nav.cat-open,
+    body.is-sim header.site-nav,
     body.is-notes header.site-nav,
     body.is-article header.site-nav,
     html[data-init-route] header.site-nav {
@@ -181,6 +182,7 @@
         visibility 0s linear 0.34s;
     }
     header.site-nav.cat-open .nav-cat-drawer,
+    body.is-sim header.site-nav .nav-cat-drawer,
     body.is-notes header.site-nav .nav-cat-drawer,
     body.is-article header.site-nav .nav-cat-drawer,
     html[data-init-route] header.site-nav .nav-cat-drawer {
@@ -214,6 +216,7 @@
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
     header.site-nav.cat-open .nav-cat-inner,
+    body.is-sim header.site-nav .nav-cat-inner,
     body.is-notes header.site-nav .nav-cat-inner,
     body.is-article header.site-nav .nav-cat-inner,
     html[data-init-route] header.site-nav .nav-cat-inner {
@@ -312,7 +315,6 @@
     .nav-links button.active { color: var(--accent-lime); font-weight: 500; }
     html[data-init-route] .nav-links button.active { color: inherit; font-weight: inherit; }
     html[data-init-nav="notes"] .nav-links button[data-nav="notes"],
-    html[data-init-nav="sim"] .nav-links button[data-nav="sim"],
     html[data-init-nav="guide"] .nav-links button[data-nav="guide"] {
       color: var(--accent-lime);
       font-weight: 500;
@@ -1241,44 +1243,6 @@
     #printOptions button { padding: 7px 10px; color: var(--ink); border: 1px solid var(--border-hairline); border-radius: 8px; }
     #printOptions button[value="dark"] { color: var(--accent-lime); }
     /* ---------- ヒートマップシミュレーター（#page-sim） ---------- */
-    .sim-home-section { margin-top: 48px; }
-    .sim-home-card {
-      display: grid;
-      grid-template-columns: 72px 1fr auto;
-      gap: 20px;
-      align-items: center;
-      padding: 20px 14px;
-      margin-top: 8px;
-      border: 1px solid var(--border-hairline);
-      border-top: 1.5px solid var(--accent-lime);
-      border-radius: var(--radius);
-      background: var(--surface-subtle);
-      color: inherit;
-      text-decoration: none;
-      transition: border-color 0.16s ease, background-color 0.16s ease;
-    }
-    .sim-home-card:hover {
-      border-color: var(--accent-lime);
-      background: rgba(24, 22, 36, 0.92);
-    }
-    .sim-home-card:hover .sim-home-title { color: var(--accent-lime); }
-    .sim-home-title {
-      font-size: 17px; font-weight: 600; line-height: 1.45;
-      transition: color 0.15s ease;
-    }
-    .sim-home-desc {
-      margin-top: 4px;
-      font-size: 13px; line-height: 1.65; color: var(--text-secondary);
-    }
-    .sim-home-cta {
-      font-family: var(--font-mono); font-size: 12px; color: var(--accent-lime);
-      white-space: nowrap;
-    }
-    @media (max-width: 640px) {
-      .sim-home-card { grid-template-columns: 56px 1fr; gap: 14px; }
-      .sim-home-cta { grid-column: 2; }
-    }
-
     .sim-view { max-width: 760px; margin-inline: auto; text-align: center; }
     .sim-intro {
       max-width: 38em;
@@ -1324,6 +1288,15 @@
       cursor: crosshair;
     }
     .sim-stage canvas { display: block; width: 100%; height: 100%; }
+    .sim-axis {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      white-space: nowrap;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .sim-axis-y { transform: translate(-50%, -50%) rotate(-90deg); }
 
     @media (max-width: 640px) {
       .sim-stage { width: 100vw; margin-inline: calc(50% - 50vw); }
@@ -1391,7 +1364,7 @@
       var h = location.hash.slice(1);
       if (h && h !== 'home') {
         document.documentElement.dataset.initRoute = h === 'articles' ? 'notes' : (h === 'sim' ? 'sim' : 'article');
-        document.documentElement.dataset.initNav = h === 'guide' ? 'guide' : (h === 'sim' ? 'sim' : 'notes');
+        document.documentElement.dataset.initNav = h === 'guide' ? 'guide' : 'notes';
       }
     })();
   </script>
@@ -1411,7 +1384,6 @@
       <nav class="nav-links" aria-label="メインナビゲーション">
         <button class="active" data-nav="home" onclick="go('home')">ホーム</button>
         <button id="navNotesBtn" data-nav="notes" onclick="onNotesNavClick()">記事一覧</button>
-        <button data-nav="sim" onclick="go('sim')">シミュレーター</button>
         <button data-nav="guide" onclick="go('guide')">ガイド</button>
         <button id="printPage" title="印刷・PDF保存">印刷</button>
       </nav>
@@ -1422,6 +1394,7 @@
           <button type="button" class="nav-cat-btn on" data-field="guide" role="tab" aria-selected="true">ガイド</button>
           <button type="button" class="nav-cat-btn" data-field="stat" role="tab" aria-selected="false">統計力学</button>
           <button type="button" class="nav-cat-btn" data-field="quant" role="tab" aria-selected="false">量子力学</button>
+          <button type="button" class="nav-cat-btn" data-field="simulation" role="tab" aria-selected="false">シミュレーション</button>
           <button type="button" class="nav-cat-btn" data-field="mech" role="tab" aria-selected="false">解析力学</button>
           <button type="button" class="nav-cat-btn" data-field="math" role="tab" aria-selected="false">数学</button>
           <span class="nav-cat-indicator" id="navCatIndicator" aria-hidden="true"></span>
@@ -1455,26 +1428,21 @@
         </div>
         <ul class="note-list" id="recentList"></ul>
       </section>
-
-      <section class="sim-home-section">
-        <div class="section-header">
-          <span class="section-title">インタラクティブ実験室</span>
-          <button class="link-btn" onclick="go('sim')">シミュレーターを開く &rarr;</button>
-        </div>
-        <a class="sim-home-card" href="#sim">
-          <div class="thumb"><svg class="hexmark" data-text="Ψ" data-detail="2" aria-hidden="true"></svg></div>
-          <div>
-            <div class="sim-home-title">二次元量子井戸ヒートマップシミュレーター</div>
-            <p class="sim-home-desc">波束が壁で反射し、重なり合う様子を確率密度のヒートマップで観察できます。</p>
-          </div>
-          <span class="sim-home-cta">開く &rarr;</span>
-        </a>
-      </section>
     </main>
 
     <!-- ===================== 2. 記事一覧 ===================== -->
     <section id="page-notes" class="page-view">
-      <ul class="note-list" id="allNotes"></ul>
+      <ul class="note-list" id="allNotes">
+        <li class="note-item" data-field="simulation" hidden>
+          <a class="note-link" href="#sim">
+            <div class="thumb"><svg class="hexmark" data-text="Ψ" data-detail="2" aria-hidden="true"></svg></div>
+            <div>
+              <div class="note-meta">シミュレーション</div>
+              <div class="note-item-title">二次元量子井戸のヒートマップ</div>
+            </div>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <!-- ===================== 3. 記事 =====================
@@ -1538,12 +1506,15 @@
         </div>
         <div class="sim-stage" id="simStage">
           <canvas id="simCanvas" aria-label="二次元量子井戸の確率密度"></canvas>
+          <span class="sim-axis sim-axis-x tex-inline" data-tex="x/L">x/L</span>
+          <span class="sim-axis sim-axis-y tex-inline" data-tex="y/L">y/L</span>
+          <span class="sim-axis sim-axis-density tex-inline" data-tex="\lvert\psi\rvert^2">|ψ|²</span>
         </div>
         <div class="sim-toolbar">
-          <button type="button" class="sim-btn is-primary is-playing" id="simPlayBtn" aria-label="一時停止" title="一時停止">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path class="sim-play-icon" d="M7 4v16l13-8z"/>
-              <path class="sim-pause-icon" d="M6 4h4v16H6zM14 4h4v16h-4z"/>
+          <button type="button" class="sim-btn is-primary is-playing" id="simPlayBtn" aria-label="一時停止">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path class="sim-play-icon" d="M6 4v16l14-8z"/>
+              <path class="sim-pause-icon" d="M8 4v16M16 4v16" stroke-width="2.5"/>
             </svg>
           </button>
           <button type="button" class="sim-btn" id="simResetBtn" aria-label="最初に戻す" title="最初に戻す">
@@ -1756,7 +1727,7 @@
       document.body.classList.toggle('is-notes', page === 'notes');
       document.body.classList.toggle('is-sim', page === 'sim');
       document.body.classList.toggle('is-article', Boolean(post));
-      const activeNav = post ? (post.id === 'guide' ? 'guide' : 'notes') : page;
+      const activeNav = activeNavFor(page, post);
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.nav === activeNav);
       });
@@ -1775,8 +1746,9 @@
       }
       const drawer = document.getElementById('navCatDrawer');
       if (siteNavEl) siteNavEl.classList.remove('cat-open');
-      if (page === 'notes' || page === 'article') {
+      if (page === 'notes' || page === 'article' || page === 'sim') {
         if (drawer) drawer.setAttribute('aria-hidden', 'false');
+        if (page === 'sim') selectField('simulation');
         syncNavCategoryActive(page === 'notes' ? null : post);
       } else {
         if (drawer) drawer.setAttribute('aria-hidden', 'true');
@@ -1810,6 +1782,11 @@
       }
     }
 
+    function activeNavFor(page, post) {
+      if (post?.id === 'guide') return 'guide';
+      return page === 'home' ? 'home' : 'notes';
+    }
+
     function route() {
       pendingPost?.abort();
       delete document.documentElement.dataset.initRoute;
@@ -1828,13 +1805,13 @@
       }
 
       const dir = getTransitionDirection(currentRouteState, nextState);
-      const activeNav = post ? (post.id === 'guide' ? 'guide' : 'notes') : page;
+      const activeNav = activeNavFor(page, post);
       document.querySelectorAll('[data-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.nav === activeNav);
       });
 
       // 記事一覧・記事へ移るときはカテゴリーバーを先に開いた状態にし、遷移中もレイアウトを動かさない
-      if ((page === 'notes' || page === 'article') && siteNavEl) {
+      if (page !== 'home' && siteNavEl) {
         siteNavEl.classList.add('cat-open');
         const drawer = document.getElementById('navCatDrawer');
         if (drawer) drawer.setAttribute('aria-hidden', 'false');
@@ -1975,7 +1952,7 @@
         loadError === 'list' ? '記事の一覧（articles/catalog.html）を読み込めませんでした' :
         'まだ記事がありません') + '</li>';
       // 一覧カード（数式は data-tex のまま複製し、あとで KaTeX がまとめて組む）
-      document.getElementById('allNotes').innerHTML = posts.length ? posts.map(cardHtml).join('') : empty;
+      document.getElementById('allNotes').insertAdjacentHTML('afterbegin', posts.map(cardHtml).join(''));
       const recent = posts.filter(p => p.dataset.date)
         .sort((a, b) => b.dataset.date.localeCompare(a.dataset.date)).slice(0, 3);
       document.getElementById('recentList').innerHTML = recent.length
@@ -2125,9 +2102,15 @@
         else btn.removeAttribute('aria-current');
       });
       const drawerVisible = document.body.classList.contains('is-notes') ||
+        document.body.classList.contains('is-sim') ||
         document.body.classList.contains('is-article') ||
         (siteNavEl && siteNavEl.classList.contains('cat-open'));
       updateCatIndicator({ instant: !drawerVisible });
+      if (drawerVisible) {
+        document.querySelector('#navCatList .nav-cat-btn.on')?.scrollIntoView({
+          block: 'nearest', inline: 'nearest', behavior: 'instant'
+        });
+      }
     }
 
     function onNotesNavClick() {
@@ -2141,8 +2124,7 @@
     function updateFilterState() {
       document.querySelectorAll('#navCatList .nav-cat-btn').forEach(btn => {
         const f = btn.dataset.field;
-        const n = posts.filter(p => p.dataset.field === f).length;
-        btn.classList.toggle('is-empty', n === 0);
+        btn.classList.toggle('is-empty', !document.querySelector('#allNotes .note-item[data-field="' + f + '"]'));
       });
     }
 
